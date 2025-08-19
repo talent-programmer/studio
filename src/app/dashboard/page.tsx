@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { upcomingActivities, announcements, volunteerOpportunities, offeringData, members } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon, DollarSign, Users } from 'lucide-react';
+import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon, DollarSign, Users, Download } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
@@ -93,8 +93,16 @@ export default function DashboardPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisYear)}</div>
-                    <p className="text-xs text-muted-foreground">Total contributions in {currentYear}</p>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisYear)}</div>
+                            <p className="text-xs text-muted-foreground">Total contributions in {currentYear}</p>
+                        </div>
+                        <Button variant="outline" size="icon">
+                            <Download className="h-4 w-4" />
+                            <span className="sr-only">Download</span>
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
         </div>
