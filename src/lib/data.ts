@@ -1,4 +1,5 @@
-import type { Activity, Offering, AttendanceRecord, Member } from './types';
+
+import type { Activity, Offering, AttendanceRecord, Member, Sermon } from './types';
 
 export const upcomingActivities: Activity[] = [
   {
@@ -82,6 +83,37 @@ export const members: Member[] = [
   { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20' },
   { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male', birthday: '1978-07-30' },
 ];
+
+export const sermonData: Sermon[] = [
+  {
+    id: '1',
+    title: 'The Good Shepherd',
+    speaker: 'Pastor John',
+    date: '2024-07-21',
+    description: 'An encouraging message on Psalm 23 and the nature of God as our shepherd.',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    thumbnailUrl: 'https://placehold.co/600x400.png',
+  },
+  {
+    id: '2',
+    title: 'Faith Over Fear',
+    speaker: 'Pastor John',
+    date: '2024-07-14',
+    description: 'A sermon on how to build a faith that withstands the trials and anxieties of life.',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    thumbnailUrl: 'https://placehold.co/600x400.png',
+  },
+  {
+    id: '3',
+    title: 'The Power of Forgiveness',
+    speaker: 'Guest Speaker: Jane Doe',
+    date: '2024-07-07',
+    description: 'Exploring the transformative power of forgiveness in our relationships and with God.',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    thumbnailUrl: 'https://placehold.co/600x400.png',
+  },
+];
+
 
 // Data for charts
 export const monthlyGivingChartData = [

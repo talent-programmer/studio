@@ -1,3 +1,4 @@
+
 export type Activity = {
   id: string;
   title: string;
@@ -36,3 +37,13 @@ export type Member = {
   gender: 'Male' | 'Female' | 'Other';
   birthday: string;
 }
+
+export type Sermon = {
+  id: string;
+  title: string;
+  speaker: string;
+  date: string;
+  description: string;
+  videoUrl: string;
+  thumbnailUrl: string;
+};

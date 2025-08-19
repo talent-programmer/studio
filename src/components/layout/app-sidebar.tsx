@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -20,11 +21,13 @@ import {
   LayoutDashboard,
   Users,
   Wand2,
+  Video,
 } from 'lucide-react';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
+  { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
   { href: '/giving', label: 'Online Giving', icon: HandHeart },
 ];

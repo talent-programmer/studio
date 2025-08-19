@@ -1,3 +1,4 @@
+
 'use client';
 
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -7,6 +8,7 @@ import { usePathname } from 'next/navigation';
 const pathToTitle: { [key: string]: string } = {
     '/dashboard': 'Dashboard',
     '/calendar': 'Activity Calendar',
+    '/sermons': 'Sermons',
     '/volunteer': 'Volunteer Management',
     '/giving': 'Online Giving',
     '/admin/dashboard': 'Admin Analytics',
