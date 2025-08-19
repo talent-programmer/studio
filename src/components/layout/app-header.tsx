@@ -13,6 +13,7 @@ const pathToTitle: { [key: string]: string } = {
     '/giving': 'Online Giving',
     '/admin/dashboard': 'Admin Analytics',
     '/admin/members': 'Member Directory',
+    '/admin/subgroups': 'Subgroup Management',
     '/admin/reports/offerings': 'Offering Reports',
     '/admin/reports/attendance': 'Attendance Reports',
     '/admin/attendance': 'Record Attendance',

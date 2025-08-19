@@ -1,5 +1,5 @@
 
-import type { Activity, Offering, AttendanceRecord, Member, Sermon } from './types';
+import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup } from './types';
 
 export const upcomingActivities: Activity[] = [
   {
@@ -80,8 +80,8 @@ export const attendanceData: AttendanceRecord[] = [
 ];
 
 export const members: Member[] = [
-  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female', birthday: '1985-08-15' },
-  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20' },
+  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female', birthday: '1985-08-15', subgroup: 'Youth Leaders' },
+  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20', subgroup: 'Welcome Team' },
   { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male', birthday: '1978-07-30' },
 ];
 
@@ -132,3 +132,10 @@ export const attendanceChartData = [
   { date: "2024-07-21", Men: 55, Women: 70, Youth: 30, Children: 35 },
   { date: "2024-07-28", Men: 52, Women: 68, Youth: 28, Children: 32 },
 ]
+
+export const subgroups: Subgroup[] = [
+    { id: '1', name: 'Youth Leaders', description: 'Volunteers who lead the youth group activities.', memberCount: 5 },
+    { id: '2', name: 'Welcome Team', description: 'Greeters and ushers for Sunday services.', memberCount: 12 },
+    { id: '3', name: 'Worship Band', description: 'Musicians and vocalists on the worship team.', memberCount: 8 },
+    { id: '4', name: 'Community Outreach', description: 'Organizes and runs community service events.', memberCount: 15 },
+];

@@ -24,6 +24,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
+import { Badge } from '@/components/ui/badge';
 
 export default function MembersPage() {
   return (
@@ -49,8 +50,8 @@ export default function MembersPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden sm:table-cell">Email</TableHead>
+                <TableHead className="hidden lg:table-cell">Subgroup</TableHead>
                 <TableHead className="hidden md:table-cell">Phone</TableHead>
-                <TableHead className="hidden lg:table-cell">Address</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -59,8 +60,14 @@ export default function MembersPage() {
                 <TableRow key={member.id}>
                   <TableCell className="font-medium">{member.name}</TableCell>
                   <TableCell className="hidden sm:table-cell text-muted-foreground">{member.email}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-muted-foreground">
+                    {member.subgroup ? (
+                        <Badge variant="secondary">{member.subgroup}</Badge>
+                    ) : (
+                        <span className="text-muted-foreground/60">None</span>
+                    )}
+                  </TableCell>
                   <TableCell className="hidden md:table-cell text-muted-foreground">{member.phone}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground">{member.address}</TableCell>
                   <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -72,6 +79,7 @@ export default function MembersPage() {
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>Assign Subgroup</DropdownMenuItem>
                         <DropdownMenuItem>Delete</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

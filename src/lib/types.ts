@@ -36,6 +36,7 @@ export type Member = {
   phone: string;
   gender: 'Male' | 'Female' | 'Other';
   birthday: string;
+  subgroup?: string;
 }
 
 export type Sermon = {
@@ -47,3 +48,10 @@ export type Sermon = {
   videoUrl: string;
   thumbnailUrl: string;
 };
+
+export type Subgroup = {
+    id: string;
+    name: string;
+    description: string;
+    memberCount: number;
+}
