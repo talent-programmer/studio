@@ -78,9 +78,9 @@ export const attendanceData: AttendanceRecord[] = [
 ];
 
 export const members: Member[] = [
-  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female' },
-  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male' },
-  { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male' },
+  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female', birthday: '1985-08-15' },
+  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20' },
+  { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male', birthday: '1978-07-30' },
 ];
 
 // Data for charts

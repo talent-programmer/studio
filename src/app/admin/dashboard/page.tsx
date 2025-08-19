@@ -14,8 +14,10 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart, ResponsiveContainer } from 'recharts';
-import { monthlyGivingChartData, attendanceChartData } from '@/lib/data';
-import { TrendingUp, Users, HandHeart, UserCheck } from 'lucide-react';
+import { monthlyGivingChartData, attendanceChartData, members } from '@/lib/data';
+import { TrendingUp, Users, HandHeart, UserCheck, Cake } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { format, parseISO } from 'date-fns';
 
 const givingChartConfig = {
   total: {
@@ -32,6 +34,36 @@ const attendanceChartConfig = {
 }
 
 export default function AdminDashboardPage() {
+    const getUpcomingBirthdays = () => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        return members
+          .map(member => ({
+            ...member,
+            birthdayDate: parseISO(member.birthday),
+          }))
+          .map(member => {
+            const birthdayThisYear = new Date(
+              today.getFullYear(),
+              member.birthdayDate.getMonth(),
+              member.birthdayDate.getDate()
+            );
+            if (birthdayThisYear < today) {
+              birthdayThisYear.setFullYear(today.getFullYear() + 1);
+            }
+            return {
+              ...member,
+              daysUntilBirthday: Math.round((birthdayThisYear.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
+            };
+          })
+          .filter(member => member.daysUntilBirthday <= 30)
+          .sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday)
+          .slice(0, 5);
+      };
+
+  const upcomingBirthdays = getUpcomingBirthdays();
+
   return (
     <div>
       <PageHeader
@@ -80,8 +112,8 @@ export default function AdminDashboardPage() {
             </CardContent>
         </Card>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Monthly Giving</CardTitle>
             <CardDescription>January - June 2024</CardDescription>
@@ -107,7 +139,38 @@ export default function AdminDashboardPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card>
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Cake className="size-5 text-primary" />
+                    Upcoming Birthdays
+                </CardTitle>
+                <CardDescription>Members with birthdays in the next 30 days.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {upcomingBirthdays.length > 0 ? (
+                <ul className="space-y-4">
+                    {upcomingBirthdays.map(member => (
+                        <li key={member.id} className="flex items-center gap-4">
+                            <Avatar className="h-10 w-10">
+                                <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                                <div className="font-medium">{member.name}</div>
+                                <div className="text-sm text-muted-foreground">
+                                    {format(member.birthdayDate, 'MMMM do')}
+                                </div>
+                            </div>
+                            <div className="text-sm text-muted-foreground">in {member.daysUntilBirthday} days</div>
+                        </li>
+                    ))}
+                </ul>
+                ) : (
+                    <p className="text-sm text-muted-foreground">No upcoming birthdays in the next 30 days.</p>
+                )}
+            </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle>Weekly Attendance Demographics</CardTitle>
             <CardDescription>Last 4 Weeks</CardDescription>
