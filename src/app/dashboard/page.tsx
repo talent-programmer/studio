@@ -1,14 +1,17 @@
 
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { upcomingActivities, announcements, volunteerOpportunities, offeringData } from '@/lib/data';
+import { upcomingActivities, announcements, volunteerOpportunities, offeringData, members } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon, DollarSign } from 'lucide-react';
+import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon, DollarSign, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 export default function DashboardPage() {
   const memberName = "John Doe"; // In a real app, this would come from auth state
+  
+  const member = members.find(m => m.name === memberName);
+  
   const memberContributions = offeringData
     .filter(o => o.name === memberName)
     .reduce((sum, o) => sum + o.amount, 0);
@@ -67,35 +70,29 @@ export default function DashboardPage() {
                     <p className="text-xs text-muted-foreground">Thank you for your generosity!</p>
                 </CardContent>
             </Card>
-             <Card>
-                <CardHeader>
-                    <div className="flex items-center gap-2">
-                        <HandHeart className="size-5 text-primary" />
-                        <CardTitle>Volunteer Needs</CardTitle>
-                    </div>
-                    <CardDescription>
-                        Opportunities to serve in our community.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-4">
-                        {volunteerOpportunities.slice(0, 1).map((opportunity) => (
-                            <li key={opportunity.id}>
-                                <div className="font-semibold">{opportunity.title}</div>
-                                <div className="text-sm text-muted-foreground">{opportunity.description}</div>
-                                <div className="text-sm font-medium mt-1">
-                                    {opportunity.volunteersSignedUp} / {opportunity.volunteersNeeded} filled
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                    <Button className="w-full mt-4" asChild>
-                    <Link href="/volunteer">
-                        See All Opportunities
-                    </Link>
-                    </Button>
-                </CardContent>
-            </Card>
+            {member?.subgroup && (
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-center gap-2">
+                            <Users className="size-5 text-primary" />
+                            <CardTitle>{member.subgroup}</CardTitle>
+                        </div>
+                        <CardDescription>
+                            A quick update from your group.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <div className="text-sm text-muted-foreground">
+                         Don't forget our planning meeting for the upcoming Food Drive this Tuesday at 7 PM in the fellowship hall. Your input is valuable!
+                       </div>
+                        <Button className="w-full mt-4" asChild>
+                            <Link href="/volunteer">
+                                View Group Details
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
         </div>
         
         <Card className="lg:col-span-3">
@@ -112,6 +109,35 @@ export default function DashboardPage() {
                         <p className="text-sm text-secondary-foreground">{announcement.content}</p>
                     </div>
                 ))}
+            </CardContent>
+        </Card>
+        
+        <Card className="lg:col-span-3">
+            <CardHeader>
+                <div className="flex items-center gap-2">
+                    <HandHeart className="size-5 text-primary" />
+                    <CardTitle>Volunteer Needs</CardTitle>
+                </div>
+                 <CardDescription>
+                    Opportunities to serve in our community.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ul className="space-y-4">
+                    {volunteerOpportunities.slice(0, 2).map((opportunity) => (
+                        <li key={opportunity.id} className="flex items-center justify-between gap-4">
+                            <div>
+                                <div className="font-semibold">{opportunity.title}</div>
+                                <div className="text-sm text-muted-foreground">{opportunity.description}</div>
+                            </div>
+                            <Button asChild>
+                                <Link href="/volunteer">
+                                    Sign Up
+                                </Link>
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
             </CardContent>
         </Card>
 
