@@ -31,6 +31,7 @@ const memberRoutes = [
 
 const adminRoutes = [
   { href: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
+  { href: '/admin/members', label: 'Member Directory', icon: Users },
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },
