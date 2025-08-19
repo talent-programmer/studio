@@ -1,0 +1,165 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { format } from "date-fns"
+import { Calendar as CalendarIcon } from "lucide-react"
+
+import { PageHeader } from '@/components/page-header';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Calendar } from '@/components/ui/calendar';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+  } from "@/components/ui/popover"
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+
+const attendanceSchema = z.object({
+  date: z.date({
+    required_error: 'A date is required.',
+  }),
+  men: z.coerce.number().min(0, 'Cannot be negative.'),
+  women: z.coerce.number().min(0, 'Cannot be negative.'),
+  youth: z.coerce.number().min(0, 'Cannot be negative.'),
+  children: z.coerce.number().min(0, 'Cannot be negative.'),
+});
+
+type AttendanceFormValues = z.infer<typeof attendanceSchema>;
+
+const defaultValues: Partial<AttendanceFormValues> = {
+    date: new Date(),
+    men: 0,
+    women: 0,
+    youth: 0,
+    children: 0,
+};
+
+export default function AttendancePage() {
+    const { toast } = useToast();
+
+    const form = useForm<AttendanceFormValues>({
+        resolver: zodResolver(attendanceSchema),
+        defaultValues,
+    });
+
+    function onSubmit(data: AttendanceFormValues) {
+        const total = data.men + data.women + data.youth + data.children;
+        toast({
+            title: "Attendance Recorded",
+            description: `Total attendance of ${total} recorded for ${format(data.date, "PPP")}.`,
+        })
+        form.reset();
+    }
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <PageHeader
+        title="Record Attendance"
+        description="Submit attendance counts for services and events."
+      />
+      <Card>
+        <CardContent className="pt-6">
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full pl-3 text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                )}
+                                >
+                                {field.value ? (
+                                    format(field.value, "PPP")
+                                ) : (
+                                    <span>Pick a date</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) =>
+                                date > new Date() || date < new Date("1900-01-01")
+                                }
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <FormField control={form.control} name="men" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Men</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="women" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Women</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="youth" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Youth</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="children" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Children</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    </div>
+
+                    <Button type="submit" className="w-full" size="lg">Submit Attendance</Button>
+                </form>
+            </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

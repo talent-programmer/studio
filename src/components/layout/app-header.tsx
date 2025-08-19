@@ -1,0 +1,36 @@
+'use client';
+
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { UserNav } from './user-nav';
+import { usePathname } from 'next/navigation';
+
+const pathToTitle: { [key: string]: string } = {
+    '/dashboard': 'Dashboard',
+    '/calendar': 'Activity Calendar',
+    '/volunteer': 'Volunteer Management',
+    '/giving': 'Online Giving',
+    '/admin/dashboard': 'Admin Analytics',
+    '/admin/reports/offerings': 'Offering Reports',
+    '/admin/reports/attendance': 'Attendance Reports',
+    '/admin/attendance': 'Record Attendance',
+    '/admin/smart-scheduling': 'AI Smart Scheduling',
+    '/admin/teaching-material': 'AI Teaching Material Generator',
+    '/pricing': 'Subscription Plans',
+    '/terms': 'Terms of Use',
+};
+
+
+export function AppHeader() {
+    const pathname = usePathname();
+    const title = pathToTitle[pathname] || 'Faith Unite';
+
+  return (
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">
+      <SidebarTrigger className="md:hidden" />
+      <h1 className="text-xl font-semibold">{title}</h1>
+      <div className="ml-auto flex items-center gap-4">
+        <UserNav />
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,101 @@
+import type { Activity, Offering, AttendanceRecord, Member } from './types';
+
+export const upcomingActivities: Activity[] = [
+  {
+    id: '1',
+    title: 'Sunday Morning Service',
+    date: '2024-07-28',
+    time: '10:00 AM',
+    description: 'Join us for our weekly worship service.',
+    volunteersNeeded: 5,
+    volunteersSignedUp: 3,
+    category: 'Service',
+  },
+  {
+    id: '2',
+    title: 'Youth Group Night',
+    date: '2024-07-31',
+    time: '7:00 PM',
+    description: 'Games, discussion, and fun for all youth.',
+    volunteersNeeded: 2,
+    volunteersSignedUp: 2,
+    category: 'Event',
+  },
+  {
+    id: '3',
+    title: 'Leadership Meeting',
+    date: '2024-08-02',
+    time: '6:30 PM',
+    description: 'Monthly meeting for church leadership.',
+    volunteersNeeded: 0,
+    volunteersSignedUp: 0,
+    category: 'Meeting',
+  },
+];
+
+export const volunteerOpportunities: Activity[] = [
+  {
+    id: '1',
+    title: 'Sunday School Teacher',
+    date: 'Weekly',
+    time: '10:00 AM',
+    description: 'Teach children about faith in an engaging way.',
+    volunteersNeeded: 4,
+    volunteersSignedUp: 2,
+    category: 'Service',
+  },
+  {
+    id: '4',
+    title: 'Community Food Drive',
+    date: '2024-08-10',
+    time: '9:00 AM - 1:00 PM',
+    description: 'Help sort and distribute food to those in need.',
+    volunteersNeeded: 10,
+    volunteersSignedUp: 5,
+    category: 'Event',
+  },
+];
+
+export const announcements = [
+    { id: '1', title: 'New Sermon Series', content: 'Starting this Sunday, we begin our new series on the book of Psalms. Don\'t miss it!' },
+    { id: '2', title: 'Church Picnic', content: 'Join us for our annual church picnic on August 17th at Central Park. Sign up in the foyer.' },
+    { id: '3', title: 'Call for Volunteers', content: 'We are in need of more volunteers for our childrens ministry. Please see Pastor John if you are interested.' },
+]
+
+export const offeringData: Offering[] = [
+    { id: '1', name: 'John Doe', email: 'john.doe@example.com', amount: 100, date: '2024-07-01', method: 'Credit Card'},
+    { id: '2', name: 'Jane Smith', email: 'jane.smith@example.com', amount: 50, date: '2024-07-05', method: 'Bank Transfer' },
+    { id: '3', name: 'Peter Jones', email: 'peter.jones@example.com', amount: 75, date: '2024-07-12', method: 'Credit Card'},
+    { id: '4', name: 'Mary Williams', email: 'mary.w@example.com', amount: 200, date: '2024-07-19', method: 'Credit Card'},
+    { id: '5', name: 'David Brown', email: 'd.brown@example.com', amount: 25, date: '2024-07-22', method: 'Bank Transfer'},
+];
+
+export const attendanceData: AttendanceRecord[] = [
+    { id: '1', date: '2024-07-07', men: 50, women: 65, youth: 25, children: 30 },
+    { id: '2', date: '2024-07-14', men: 48, women: 62, youth: 22, children: 28 },
+    { id: '3', date: '2024-07-21', men: 55, women: 70, youth: 30, children: 35 },
+    { id: '4', date: '2024-07-28', men: 52, women: 68, youth: 28, children: 32 },
+];
+
+export const members: Member[] = [
+  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female' },
+  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male' },
+  { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male' },
+];
+
+// Data for charts
+export const monthlyGivingChartData = [
+  { month: "January", total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: "February", total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: "March", total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: "April", total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: "May", total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: "June", total: Math.floor(Math.random() * 5000) + 1000 },
+]
+
+export const attendanceChartData = [
+  { date: "2024-07-07", Men: 50, Women: 65, Youth: 25, Children: 30 },
+  { date: "2024-07-14", Men: 48, Women: 62, Youth: 22, Children: 28 },
+  { date: "2024-07-21", Men: 55, Women: 70, Youth: 30, Children: 35 },
+  { date: "2024-07-28", Men: 52, Women: 68, Youth: 28, Children: 32 },
+]

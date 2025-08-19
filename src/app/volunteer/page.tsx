@@ -1,0 +1,119 @@
+import { PageHeader } from '@/components/page-header';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { volunteerOpportunities } from '@/lib/data';
+import { Progress } from '@/components/ui/progress';
+
+export default function VolunteerPage() {
+  return (
+    <div>
+      <PageHeader
+        title="Volunteer Opportunities"
+        description="Find ways to serve and use your gifts in our community."
+      />
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Current Openings</CardTitle>
+              <CardDescription>
+                These are the current areas where we need your help.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Commitment</TableHead>
+                    <TableHead className="w-[150px]">Filled</TableHead>
+                    <TableHead className="text-right w-[120px]">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {volunteerOpportunities.map((opp) => (
+                    <TableRow key={opp.id}>
+                      <TableCell>
+                        <div className="font-medium">{opp.title}</div>
+                        <div className="text-sm text-muted-foreground hidden md:inline">
+                          {opp.description}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>{opp.date}</div>
+                        <div className="text-sm text-muted-foreground">{opp.time}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-2">
+                          <Progress value={(opp.volunteersSignedUp / opp.volunteersNeeded) * 100} />
+                          <span className="text-xs text-muted-foreground text-center">
+                            {opp.volunteersSignedUp} of {opp.volunteersNeeded}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          disabled={opp.volunteersSignedUp >= opp.volunteersNeeded}
+                        >
+                          Sign Up
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>My Commitments</CardTitle>
+              <CardDescription>
+                Thank you for your service! Here are your upcoming volunteer roles.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-4">
+                <li className="flex items-center justify-between">
+                  <div>
+                    <div className="font-medium">Youth Group Helper</div>
+                    <div className="text-sm text-muted-foreground">
+                      2024-07-31 at 7:00 PM
+                    </div>
+                  </div>
+                  <Badge variant="outline">Confirmed</Badge>
+                </li>
+                 <li className="flex items-center justify-between">
+                  <div>
+                    <div className="font-medium">Sunday School Teacher</div>
+                    <div className="text-sm text-muted-foreground">
+                      Weekly at 10:00 AM
+                    </div>
+                  </div>
+                  <Badge variant="outline">Confirmed</Badge>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

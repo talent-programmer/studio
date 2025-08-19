@@ -1,0 +1,109 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import {
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
+} from '@/components/ui/sidebar';
+import { Logo } from '@/components/icons/logo';
+import {
+  BarChart2,
+  BookOpen,
+  Calendar,
+  HandHeart,
+  Home,
+  LayoutDashboard,
+  Users,
+  Wand2,
+} from 'lucide-react';
+
+const memberRoutes = [
+  { href: '/dashboard', label: 'Dashboard', icon: Home },
+  { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
+  { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
+  { href: '/giving', label: 'Online Giving', icon: HandHeart },
+];
+
+const adminRoutes = [
+  { href: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
+  { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
+  { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
+  { href: '/admin/attendance', label: 'Record Attendance', icon: Users },
+];
+
+const aiRoutes = [
+  { href: '/admin/smart-scheduling', label: 'Smart Scheduling', icon: Wand2 },
+  { href: '/admin/teaching-material', label: 'Teaching Material AI', icon: BookOpen },
+];
+
+export function AppSidebar() {
+  const pathname = usePathname();
+
+  const isActive = (href: string) => {
+    return pathname === href;
+  };
+
+  return (
+    <>
+      <SidebarHeader>
+        <div className="flex items-center gap-2">
+          <Logo className="size-8 text-sidebar-primary" />
+          <span className="text-lg font-semibold">Faith Unite</span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          {memberRoutes.map((route) => (
+            <SidebarMenuItem key={route.href}>
+              <Link href={route.href} legacyBehavior passHref>
+                <SidebarMenuButton isActive={isActive(route.href)}>
+                  <route.icon className="size-4" />
+                  <span>{route.label}</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+
+        <SidebarSeparator />
+
+        <div className="px-2 text-sm font-medium text-sidebar-foreground/70">Admin</div>
+
+        <SidebarMenu>
+          {adminRoutes.map((route) => (
+            <SidebarMenuItem key={route.href}>
+              <Link href={route.href} legacyBehavior passHref>
+                <SidebarMenuButton isActive={isActive(route.href)}>
+                  <route.icon className="size-4" />
+                  <span>{route.label}</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+        
+        <SidebarSeparator />
+
+        <div className="px-2 text-sm font-medium text-sidebar-foreground/70">AI Tools</div>
+
+        <SidebarMenu>
+            {aiRoutes.map((route) => (
+                <SidebarMenuItem key={route.href}>
+                    <Link href={route.href} legacyBehavior passHref>
+                        <SidebarMenuButton isActive={isActive(route.href)}>
+                            <route.icon className="size-4" />
+                            <span>{route.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+      </SidebarContent>
+    </>
+  );
+}

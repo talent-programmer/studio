@@ -1,0 +1,37 @@
+export type Activity = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  description: string;
+  volunteersNeeded: number;
+  volunteersSignedUp: number;
+  category: 'Event' | 'Meeting' | 'Service';
+};
+
+export type Offering = {
+  id: string;
+  name: string;
+  email: string;
+  amount: number;
+  date: string;
+  method: 'Credit Card' | 'Bank Transfer';
+};
+
+export type AttendanceRecord = {
+  id: string;
+  date: string;
+  men: number;
+  women: number;
+  youth: number;
+  children: number;
+};
+
+export type Member = {
+  id: string;
+  name: string;
+  email: string;
+  address: string;
+  phone: string;
+  gender: 'Male' | 'Female' | 'Other';
+}
