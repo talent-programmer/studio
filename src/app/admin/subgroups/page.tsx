@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -60,6 +61,7 @@ import { useToast } from '@/hooks/use-toast';
 const subgroupSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters."),
     description: z.string().min(10, "Description must be at least 10 characters."),
+    leaderName: z.string().min(2, "Leader name must be at least 2 characters."),
 });
 
 type SubgroupFormValues = z.infer<typeof subgroupSchema>;
@@ -72,18 +74,18 @@ export default function SubgroupsPage() {
 
     const form = useForm<SubgroupFormValues>({
         resolver: zodResolver(subgroupSchema),
-        defaultValues: { name: "", description: "" }
+        defaultValues: { name: "", description: "", leaderName: "" }
     });
     
     const handleCreateNew = () => {
         setEditingSubgroup(null);
-        form.reset({ name: "", description: "" });
+        form.reset({ name: "", description: "", leaderName: "" });
         setIsFormOpen(true);
     };
     
     const handleEdit = (subgroup: Subgroup) => {
         setEditingSubgroup(subgroup);
-        form.reset({ name: subgroup.name, description: subgroup.description });
+        form.reset({ name: subgroup.name, description: subgroup.description, leaderName: subgroup.leaderName });
         setIsFormOpen(true);
     };
     
@@ -139,6 +141,7 @@ export default function SubgroupsPage() {
                 <TableHeader>
                 <TableRow>
                     <TableHead>Name</TableHead>
+                    <TableHead>Leader</TableHead>
                     <TableHead className="hidden sm:table-cell">Description</TableHead>
                     <TableHead className="text-center">Members</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -148,6 +151,7 @@ export default function SubgroupsPage() {
                 {subgroups.map((subgroup) => (
                     <TableRow key={subgroup.id}>
                     <TableCell className="font-medium">{subgroup.name}</TableCell>
+                    <TableCell className="text-muted-foreground">{subgroup.leaderName}</TableCell>
                     <TableCell className="hidden sm:table-cell text-muted-foreground">{subgroup.description}</TableCell>
                     <TableCell className="text-center text-muted-foreground">
                         <div className="flex items-center justify-center gap-1">
@@ -210,6 +214,19 @@ export default function SubgroupsPage() {
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Name</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="leaderName"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Leader Name</FormLabel>
                                     <FormControl>
                                         <Input {...field} />
                                     </FormControl>

@@ -134,8 +134,8 @@ export const attendanceChartData = [
 ]
 
 export const subgroups: Subgroup[] = [
-    { id: '1', name: 'Youth Leaders', description: 'Volunteers who lead the youth group activities.', memberCount: 5 },
-    { id: '2', name: 'Welcome Team', description: 'Greeters and ushers for Sunday services.', memberCount: 12 },
-    { id: '3', name: 'Worship Band', description: 'Musicians and vocalists on the worship team.', memberCount: 8 },
-    { id: '4', name: 'Community Outreach', description: 'Organizes and runs community service events.', memberCount: 15 },
+    { id: '1', name: 'Youth Leaders', description: 'Volunteers who lead the youth group activities.', leaderName: 'Alice Johnson', memberCount: 5 },
+    { id: '2', name: 'Welcome Team', description: 'Greeters and ushers for Sunday services.', leaderName: 'Bob Williams', memberCount: 12 },
+    { id: '3', name: 'Worship Band', description: 'Musicians and vocalists on the worship team.', leaderName: 'Charlie Brown', memberCount: 8 },
+    { id: '4', name: 'Community Outreach', description: 'Organizes and runs community service events.', leaderName: 'Alice Johnson', memberCount: 15 },
 ];

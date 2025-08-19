@@ -53,5 +53,6 @@ export type Subgroup = {
     id: string;
     name: string;
     description: string;
+    leaderName: string;
     memberCount: number;
 }
