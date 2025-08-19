@@ -30,7 +30,7 @@ const memberRoutes = [
   { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
   { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
-  { href: '/giving', label: 'Online Giving', icon: HandHeart },
+  { href: '/giving', label: 'Online Giving', icon: DollarSign },
 ];
 
 const adminRoutes = [
