@@ -16,6 +16,7 @@ import {
   BarChart2,
   BookOpen,
   Calendar,
+  DollarSign,
   HandHeart,
   Home,
   LayoutDashboard,
@@ -30,6 +31,7 @@ const memberRoutes = [
   { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
   { href: '/giving', label: 'Online Giving', icon: HandHeart },
+  { href: '/pricing', label: 'Subscription', icon: DollarSign },
 ];
 
 const adminRoutes = [

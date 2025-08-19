@@ -11,6 +11,7 @@ const pathToTitle: { [key: string]: string } = {
     '/sermons': 'Sermons',
     '/volunteer': 'Volunteer Management',
     '/giving': 'Online Giving',
+    '/pricing': 'Subscription Plans',
     '/admin/dashboard': 'Admin Analytics',
     '/admin/members': 'Member Directory',
     '/admin/reports/offerings': 'Offering Reports',
@@ -18,7 +19,6 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/attendance': 'Record Attendance',
     '/admin/smart-scheduling': 'AI Smart Scheduling',
     '/admin/teaching-material': 'AI Teaching Material Generator',
-    '/pricing': 'Subscription Plans',
     '/terms': 'Terms of Use',
 };
 
