@@ -66,7 +66,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {memberRoutes.map((route) => (
             <SidebarMenuItem key={route.href}>
-              <Link href={route.href} legacyBehavior passHref>
+              <Link href={route.href}>
                 <SidebarMenuButton isActive={isActive(route.href)}>
                   <route.icon className="size-4" />
                   <span>{route.label}</span>
@@ -83,7 +83,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {adminRoutes.map((route) => (
             <SidebarMenuItem key={route.href}>
-              <Link href={route.href} legacyBehavior passHref>
+              <Link href={route.href}>
                 <SidebarMenuButton isActive={isActive(route.href)}>
                   <route.icon className="size-4" />
                   <span>{route.label}</span>
@@ -100,7 +100,7 @@ export function AppSidebar() {
         <SidebarMenu>
             {aiRoutes.map((route) => (
                 <SidebarMenuItem key={route.href}>
-                    <Link href={route.href} legacyBehavior passHref>
+                    <Link href={route.href}>
                         <SidebarMenuButton isActive={isActive(route.href)}>
                             <route.icon className="size-4" />
                             <span>{route.label}</span>
