@@ -12,9 +12,26 @@ export default function DashboardPage() {
   
   const member = members.find(m => m.name === memberName);
   
-  const memberContributions = offeringData
-    .filter(o => o.name === memberName)
+  const today = new Date();
+  const currentMonth = today.getMonth();
+  const currentYear = today.getFullYear();
+
+  const memberContributionsThisMonth = offeringData
+    .filter(o => {
+        if (o.name !== memberName) return false;
+        const offeringDate = new Date(o.date);
+        return offeringDate.getMonth() === currentMonth && offeringDate.getFullYear() === currentYear;
+    })
     .reduce((sum, o) => sum + o.amount, 0);
+
+  const memberContributionsThisYear = offeringData
+    .filter(o => {
+        if (o.name !== memberName) return false;
+        const offeringDate = new Date(o.date);
+        return offeringDate.getFullYear() === currentYear;
+    })
+    .reduce((sum, o) => sum + o.amount, 0);
+
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -62,38 +79,46 @@ export default function DashboardPage() {
         <div className="space-y-6">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Contributions</CardTitle>
+                    <CardTitle className="text-sm font-medium">Giving (This Month)</CardTitle>
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(memberContributions)}</div>
+                    <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisMonth)}</div>
                     <p className="text-xs text-muted-foreground">Thank you for your generosity!</p>
                 </CardContent>
             </Card>
-            {member?.subgroup && (
-                <Card>
-                    <CardHeader>
-                        <div className="flex items-center gap-2">
-                            <Users className="size-5 text-primary" />
-                            <CardTitle>{member.subgroup}</CardTitle>
-                        </div>
-                        <CardDescription>
-                            A quick update from your group.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <div className="text-sm text-muted-foreground">
-                         Don't forget our planning meeting for the upcoming Food Drive this Tuesday at 7 PM in the fellowship hall. Your input is valuable!
-                       </div>
-                        <Button className="w-full mt-4" asChild>
-                            <Link href="/volunteer">
-                                View Group Details
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            )}
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Giving (This Year)</CardTitle>
+                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisYear)}</div>
+                    <p className="text-xs text-muted-foreground">Total contributions in {currentYear}</p>
+                </CardContent>
+            </Card>
         </div>
+        
+        {member?.subgroup && (
+            <Card className="lg:col-span-3">
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <Users className="size-5 text-primary" />
+                        <CardTitle>{member.subgroup} Update</CardTitle>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-sm">
+                    Don't forget our planning meeting for the upcoming Food Drive this Tuesday at 7 PM in the fellowship hall. Your input is valuable!
+                    </div>
+                    <Button className="mt-4" asChild>
+                        <Link href="/volunteer">
+                            View Group Details
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        )}
         
         <Card className="lg:col-span-3">
             <CardHeader>
