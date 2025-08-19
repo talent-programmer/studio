@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -29,18 +30,24 @@ export default function VolunteerPage() {
   const [opportunities, setOpportunities] = React.useState<Activity[]>(initialVolunteerOpportunities);
 
   const handleSignUp = (opportunityId: string) => {
+    let opportunityTitle = '';
+    
     setOpportunities(currentOpportunities =>
       currentOpportunities.map(opp => {
         if (opp.id === opportunityId && opp.volunteersSignedUp < opp.volunteersNeeded) {
-          toast({
-            title: 'Successfully Signed Up!',
-            description: `Thank you for volunteering for "${opp.title}".`,
-          });
+          opportunityTitle = opp.title;
           return { ...opp, volunteersSignedUp: opp.volunteersSignedUp + 1 };
         }
         return opp;
       })
     );
+
+    if (opportunityTitle) {
+      toast({
+        title: 'Successfully Signed Up!',
+        description: `Thank you for volunteering for "${opportunityTitle}".`,
+      });
+    }
   };
 
   return (
