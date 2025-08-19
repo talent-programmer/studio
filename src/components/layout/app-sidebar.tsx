@@ -31,7 +31,6 @@ const memberRoutes = [
   { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
   { href: '/giving', label: 'Online Giving', icon: HandHeart },
-  { href: '/pricing', label: 'Subscription', icon: DollarSign },
 ];
 
 const adminRoutes = [
@@ -40,6 +39,7 @@ const adminRoutes = [
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },
+  { href: '/admin/pricing', label: 'Subscription', icon: DollarSign },
 ];
 
 const aiRoutes = [
