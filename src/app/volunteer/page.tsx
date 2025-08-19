@@ -1,3 +1,6 @@
+'use client';
+
+import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -16,10 +19,30 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { volunteerOpportunities } from '@/lib/data';
+import { volunteerOpportunities as initialVolunteerOpportunities } from '@/lib/data';
+import type { Activity } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 
 export default function VolunteerPage() {
+  const { toast } = useToast();
+  const [opportunities, setOpportunities] = React.useState<Activity[]>(initialVolunteerOpportunities);
+
+  const handleSignUp = (opportunityId: string) => {
+    setOpportunities(currentOpportunities =>
+      currentOpportunities.map(opp => {
+        if (opp.id === opportunityId && opp.volunteersSignedUp < opp.volunteersNeeded) {
+          toast({
+            title: 'Successfully Signed Up!',
+            description: `Thank you for volunteering for "${opp.title}".`,
+          });
+          return { ...opp, volunteersSignedUp: opp.volunteersSignedUp + 1 };
+        }
+        return opp;
+      })
+    );
+  };
+
   return (
     <div>
       <PageHeader
@@ -46,7 +69,7 @@ export default function VolunteerPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {volunteerOpportunities.map((opp) => (
+                  {opportunities.map((opp) => (
                     <TableRow key={opp.id}>
                       <TableCell>
                         <div className="font-medium">{opp.title}</div>
@@ -70,6 +93,7 @@ export default function VolunteerPage() {
                         <Button
                           size="sm"
                           disabled={opp.volunteersSignedUp >= opp.volunteersNeeded}
+                          onClick={() => handleSignUp(opp.id)}
                         >
                           Sign Up
                         </Button>
