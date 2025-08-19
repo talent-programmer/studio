@@ -69,6 +69,7 @@ export const offeringData: Offering[] = [
     { id: '3', name: 'Peter Jones', email: 'peter.jones@example.com', amount: 75, date: '2024-07-12', method: 'Credit Card'},
     { id: '4', name: 'Mary Williams', email: 'mary.w@example.com', amount: 200, date: '2024-07-19', method: 'Credit Card'},
     { id: '5', name: 'David Brown', email: 'd.brown@example.com', amount: 25, date: '2024-07-22', method: 'Bank Transfer'},
+    { id: '6', name: 'John Doe', email: 'john.doe@example.com', amount: 150, date: '2024-07-25', method: 'Bank Transfer'},
 ];
 
 export const attendanceData: AttendanceRecord[] = [

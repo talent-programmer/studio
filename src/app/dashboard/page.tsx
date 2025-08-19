@@ -1,16 +1,29 @@
+
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { upcomingActivities, announcements, volunteerOpportunities } from '@/lib/data';
+import { upcomingActivities, announcements, volunteerOpportunities, offeringData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon } from 'lucide-react';
+import { ArrowRight, HandHeart, Megaphone, Calendar as CalendarIcon, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 export default function DashboardPage() {
+  const memberName = "John Doe"; // In a real app, this would come from auth state
+  const memberContributions = offeringData
+    .filter(o => o.name === memberName)
+    .reduce((sum, o) => sum + o.amount, 0);
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(amount);
+  };
+
   return (
     <div>
       <PageHeader
-        title="Welcome Back!"
+        title="Welcome Back, John!"
         description="Here's a summary of what's happening at Faith Unite."
       />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -43,35 +56,47 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-                <HandHeart className="size-5 text-primary" />
-                <CardTitle>Volunteer Needs</CardTitle>
-            </div>
-            <CardDescription>
-                Opportunities to serve in our community.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-4">
-                {volunteerOpportunities.slice(0, 2).map((opportunity) => (
-                    <li key={opportunity.id}>
-                        <div className="font-semibold">{opportunity.title}</div>
-                        <div className="text-sm text-muted-foreground">{opportunity.description}</div>
-                        <div className="text-sm font-medium mt-1">
-                            {opportunity.volunteersSignedUp} / {opportunity.volunteersNeeded} filled
-                        </div>
-                    </li>
-                ))}
-            </ul>
-             <Button className="w-full mt-4" asChild>
-              <Link href="/volunteer">
-                See All Opportunities
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Contributions</CardTitle>
+                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{formatCurrency(memberContributions)}</div>
+                    <p className="text-xs text-muted-foreground">Thank you for your generosity!</p>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <HandHeart className="size-5 text-primary" />
+                        <CardTitle>Volunteer Needs</CardTitle>
+                    </div>
+                    <CardDescription>
+                        Opportunities to serve in our community.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ul className="space-y-4">
+                        {volunteerOpportunities.slice(0, 1).map((opportunity) => (
+                            <li key={opportunity.id}>
+                                <div className="font-semibold">{opportunity.title}</div>
+                                <div className="text-sm text-muted-foreground">{opportunity.description}</div>
+                                <div className="text-sm font-medium mt-1">
+                                    {opportunity.volunteersSignedUp} / {opportunity.volunteersNeeded} filled
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    <Button className="w-full mt-4" asChild>
+                    <Link href="/volunteer">
+                        See All Opportunities
+                    </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
         
         <Card className="lg:col-span-3">
             <CardHeader>
