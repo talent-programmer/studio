@@ -46,11 +46,9 @@ const memberGrowthChartConfig = {
 }
 
 type TimeRange = 'monthly' | 'yearly';
-const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export default function AdminDashboardPage() {
   const [timeRange, setTimeRange] = React.useState<TimeRange>('yearly');
-  const [selectedMonth, setSelectedMonth] = React.useState<string>(months[new Date().getMonth()]);
 
 
   const getUpcomingBirthdays = () => {
@@ -84,6 +82,7 @@ export default function AdminDashboardPage() {
   const upcomingBirthdays = getUpcomingBirthdays();
 
   const isYearly = timeRange === 'yearly';
+  const currentMonthName = new Date().toLocaleString('default', { month: 'long' });
 
   return (
     <div>
@@ -96,18 +95,6 @@ export default function AdminDashboardPage() {
                 <Button onClick={() => setTimeRange('monthly')} variant={timeRange === 'monthly' ? 'default' : 'ghost'} size="sm" className="w-full">Monthly</Button>
                 <Button onClick={() => setTimeRange('yearly')} variant={timeRange === 'yearly' ? 'default' : 'ghost'} size="sm" className="w-full">Yearly</Button>
             </div>
-            {timeRange === 'monthly' && (
-                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select month" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {months.map(month => (
-                            <SelectItem key={month} value={month}>{month}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            )}
         </div>
       </PageHeader>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
@@ -118,7 +105,7 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{isYearly ? '$52,345' : '$4,250'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? '+12.5% from last year' : `in ${selectedMonth}`}</p>
+                <p className="text-xs text-muted-foreground">{isYearly ? '+12.5% from last year' : `in ${currentMonthName}`}</p>
             </CardContent>
         </Card>
         <Card>
@@ -128,7 +115,7 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{isYearly ? '168' : '175'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? '+1.8% from last year' : `in ${selectedMonth}`}</p>
+                <p className="text-xs text-muted-foreground">{isYearly ? '+1.8% from last year' : `in ${currentMonthName}`}</p>
             </CardContent>
         </Card>
         <Card>
@@ -138,7 +125,7 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{isYearly ? '+63' : '+12'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? 'In the last year' : `in ${selectedMonth}`}</p>
+                <p className="text-xs text-muted-foreground">{isYearly ? 'In the last year' : `in ${currentMonthName}`}</p>
             </CardContent>
         </Card>
         <Card>
@@ -156,7 +143,7 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Monthly Giving</CardTitle>
-            <CardDescription>{isYearly ? 'January - December 2024' : `${selectedMonth} 2024`}</CardDescription>
+            <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={givingChartConfig} className="h-[300px] w-full">
@@ -213,7 +200,7 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle>Weekly Attendance Demographics</CardTitle>
-            <CardDescription>{isYearly ? 'Yearly Overview' : `${selectedMonth} Overview`}</CardDescription>
+            <CardDescription>{isYearly ? 'Yearly Overview' : `${currentMonthName} Overview`}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={attendanceChartConfig} className="h-[300px] w-full">
@@ -236,7 +223,7 @@ export default function AdminDashboardPage() {
                 <UserPlus className="size-5 text-primary" />
                 New Member Growth
             </CardTitle>
-            <CardDescription>{isYearly ? 'January - December 2024' : `${selectedMonth} 2024`}</CardDescription>
+            <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
@@ -254,5 +241,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
