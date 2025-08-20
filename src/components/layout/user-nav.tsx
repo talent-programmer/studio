@@ -39,9 +39,6 @@ export function UserNav() {
           <Link href="/profile">
             <DropdownMenuItem>Profile</DropdownMenuItem>
           </Link>
-           <Link href="/profile">
-            <DropdownMenuItem>Settings</DropdownMenuItem>
-          </Link>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem>Log out</DropdownMenuItem>
