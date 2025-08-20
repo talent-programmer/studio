@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -14,11 +15,13 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart, ResponsiveContainer } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart } from 'recharts';
 import { monthlyGivingChartData, attendanceChartData, members, memberGrowthChartData } from '@/lib/data';
 import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, subDays } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const givingChartConfig = {
   total: {
@@ -41,52 +44,63 @@ const memberGrowthChartConfig = {
     }
 }
 
+type TimeRange = 'monthly' | 'yearly';
+
 export default function AdminDashboardPage() {
-    const getUpcomingBirthdays = () => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        return members
-          .map(member => ({
-            ...member,
-            birthdayDate: parseISO(member.birthday),
-          }))
-          .map(member => {
-            const birthdayThisYear = new Date(
-              today.getFullYear(),
-              member.birthdayDate.getMonth(),
-              member.birthdayDate.getDate()
-            );
-            if (birthdayThisYear < today) {
-              birthdayThisYear.setFullYear(today.getFullYear() + 1);
-            }
-            return {
-              ...member,
-              daysUntilBirthday: Math.round((birthdayThisYear.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
-            };
-          })
-          .filter(member => member.daysUntilBirthday <= 30)
-          .sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday)
-          .slice(0, 5);
-      };
+  const [timeRange, setTimeRange] = React.useState<TimeRange>('yearly');
+
+  const getUpcomingBirthdays = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return members
+      .map(member => ({
+        ...member,
+        birthdayDate: parseISO(member.birthday),
+      }))
+      .map(member => {
+        const birthdayThisYear = new Date(
+          today.getFullYear(),
+          member.birthdayDate.getMonth(),
+          member.birthdayDate.getDate()
+        );
+        if (birthdayThisYear < today) {
+          birthdayThisYear.setFullYear(today.getFullYear() + 1);
+        }
+        return {
+          ...member,
+          daysUntilBirthday: Math.round((birthdayThisYear.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
+        };
+      })
+      .filter(member => member.daysUntilBirthday <= 30)
+      .sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday)
+      .slice(0, 5);
+  };
 
   const upcomingBirthdays = getUpcomingBirthdays();
+
+  const isYearly = timeRange === 'yearly';
 
   return (
     <div>
       <PageHeader
         title="Admin Analytics"
         description="Insights into community engagement and generosity."
-      />
+      >
+        <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
+            <Button onClick={() => setTimeRange('monthly')} variant={timeRange === 'monthly' ? 'default' : 'ghost'} size="sm" className="w-full">Monthly</Button>
+            <Button onClick={() => setTimeRange('yearly')} variant={timeRange === 'yearly' ? 'default' : 'ghost'} size="sm" className="w-full">Yearly</Button>
+        </div>
+      </PageHeader>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Giving (July)</CardTitle>
+                <CardTitle className="text-sm font-medium">Total Giving</CardTitle>
                 <HandHeart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">$4,250</div>
-                <p className="text-xs text-muted-foreground">+5.2% from last month</p>
+                <div className="text-2xl font-bold">{isYearly ? '$52,345' : '$4,250'}</div>
+                <p className="text-xs text-muted-foreground">{isYearly ? '+12.5% from last year' : '+5.2% from last month'}</p>
             </CardContent>
         </Card>
         <Card>
@@ -95,8 +109,8 @@ export default function AdminDashboardPage() {
                 <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">175</div>
-                <p className="text-xs text-muted-foreground">+2.1% from last month</p>
+                <div className="text-2xl font-bold">{isYearly ? '168' : '175'}</div>
+                <p className="text-xs text-muted-foreground">{isYearly ? '+1.8% from last year' : '+2.1% from last month'}</p>
             </CardContent>
         </Card>
         <Card>
@@ -105,8 +119,8 @@ export default function AdminDashboardPage() {
                 <UserCheck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">+12</div>
-                <p className="text-xs text-muted-foreground">In the last 30 days</p>
+                <div className="text-2xl font-bold">{isYearly ? '+63' : '+12'}</div>
+                <p className="text-xs text-muted-foreground">{isYearly ? 'In the last year' : 'In the last 30 days'}</p>
             </CardContent>
         </Card>
         <Card>
@@ -124,7 +138,7 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Monthly Giving</CardTitle>
-            <CardDescription>January - June 2024</CardDescription>
+            <CardDescription>{isYearly ? 'January - December 2024' : 'Last 30 Days'}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={givingChartConfig} className="h-[300px] w-full">
@@ -181,7 +195,7 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle>Weekly Attendance Demographics</CardTitle>
-            <CardDescription>Last 4 Weeks</CardDescription>
+            <CardDescription>{isYearly ? 'Yearly Overview' : 'Last 4 Weeks'}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={attendanceChartConfig} className="h-[300px] w-full">
@@ -204,7 +218,7 @@ export default function AdminDashboardPage() {
                 <UserPlus className="size-5 text-primary" />
                 New Member Growth
             </CardTitle>
-            <CardDescription>January - June 2024</CardDescription>
+            <CardDescription>{isYearly ? 'January - December 2024' : 'Last 30 Days'}</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
@@ -222,3 +236,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
