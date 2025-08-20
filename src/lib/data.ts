@@ -134,6 +134,15 @@ export const attendanceChartData = [
   { date: "2024-07-28", Men: 52, Women: 68, Youth: 28, Children: 32 },
 ]
 
+export const memberGrowthChartData = [
+    { month: "January", newMembers: 8 },
+    { month: "February", newMembers: 10 },
+    { month: "March", newMembers: 7 },
+    { month: "April", newMembers: 12 },
+    { month: "May", newMembers: 15 },
+    { month: "June", newMembers: 9 },
+];
+
 export const subgroups: Subgroup[] = [
     { id: '1', name: 'Youth Leaders', description: 'Volunteers who lead the youth group activities.', leaderName: 'Alice Johnson', memberCount: 5 },
     { id: '2', name: 'Welcome Team', description: 'Greeters and ushers for Sunday services.', leaderName: 'Bob Williams', memberCount: 12 },

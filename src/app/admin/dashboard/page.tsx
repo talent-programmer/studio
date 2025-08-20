@@ -1,3 +1,4 @@
+
 'use client';
 
 import { PageHeader } from '@/components/page-header';
@@ -14,8 +15,8 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart, ResponsiveContainer } from 'recharts';
-import { monthlyGivingChartData, attendanceChartData, members } from '@/lib/data';
-import { TrendingUp, Users, HandHeart, UserCheck, Cake } from 'lucide-react';
+import { monthlyGivingChartData, attendanceChartData, members, memberGrowthChartData } from '@/lib/data';
+import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { format, parseISO } from 'date-fns';
 
@@ -31,6 +32,13 @@ const attendanceChartConfig = {
     Women: { label: 'Women', color: 'hsl(var(--chart-2))' },
     Youth: { label: 'Youth', color: 'hsl(var(--chart-3))' },
     Children: { label: 'Children', color: 'hsl(var(--chart-4))' },
+}
+
+const memberGrowthChartConfig = {
+    newMembers: {
+        label: "New Members",
+        color: "hsl(var(--chart-2))",
+    }
 }
 
 export default function AdminDashboardPage() {
@@ -186,6 +194,26 @@ export default function AdminDashboardPage() {
                     <Line type="monotone" dataKey="Women" stroke="var(--color-Women)" />
                     <Line type="monotone" dataKey="Youth" stroke="var(--color-Youth)" />
                     <Line type="monotone" dataKey="Children" stroke="var(--color-Children)" />
+                </LineChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <UserPlus className="size-5 text-primary" />
+                New Member Growth
+            </CardTitle>
+            <CardDescription>January - June 2024</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
+                <LineChart data={memberGrowthChartData}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)}/>
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
+                    <Line type="monotone" dataKey="newMembers" stroke="var(--color-newMembers)" strokeWidth={2} dot={{r: 4}} />
                 </LineChart>
             </ChartContainer>
           </CardContent>
