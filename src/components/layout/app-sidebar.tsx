@@ -20,6 +20,7 @@ import {
   HandHeart,
   Home,
   LayoutDashboard,
+  Settings,
   Users,
   Wand2,
   Video,
@@ -41,6 +42,7 @@ const adminRoutes = [
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
   { href: '/admin/pricing', label: 'Subscription', icon: DollarSign },
 ];
 

@@ -57,3 +57,10 @@ export type Subgroup = {
     leaderName: string;
     memberCount: number;
 }
+
+export type BankDetails = {
+    bankName: string;
+    accountName: string;
+    accountNumber: string;
+    routingNumber: string;
+};

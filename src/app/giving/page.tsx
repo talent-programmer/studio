@@ -30,6 +30,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { CreditCard, Landmark } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { bankDetails } from '@/lib/settings';
 
 const givingFormSchema = z.object({
   amount: z.coerce.number().min(1, 'Amount must be at least $1.'),
@@ -163,10 +164,10 @@ export default function GivingPage() {
                             <AlertDescription>
                                 <p className="mb-2">Please use the following details to make a transfer from your bank. Use your name as the reference.</p>
                                 <div className="text-sm space-y-1">
-                                    <p><strong>Bank Name:</strong> Community First Bank</p>
-                                    <p><strong>Account Name:</strong> Faith Unite Church</p>
-                                    <p><strong>Account Number:</strong> 123-456-7890</p>
-                                    <p><strong>Routing Number:</strong> 0987654321</p>
+                                    <p><strong>Bank Name:</strong> {bankDetails.bankName}</p>
+                                    <p><strong>Account Name:</strong> {bankDetails.accountName}</p>
+                                    <p><strong>Account Number:</strong> {bankDetails.accountNumber}</p>
+                                    <p><strong>Routing Number:</strong> {bankDetails.routingNumber}</p>
                                 </div>
                             </AlertDescription>
                         </Alert>
