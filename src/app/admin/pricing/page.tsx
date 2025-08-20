@@ -1,7 +1,10 @@
+
+
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
+import Link from 'next/link';
 
 const plans = [
     {
@@ -27,40 +30,26 @@ const plans = [
     }
 ];
 
-export default function PricingPage() {
+export default function AdminPricingPage() {
   return (
-    <div className="max-w-5xl mx-auto">
+    <div>
       <PageHeader
-        title="Subscription Plans"
-        description="Choose the plan that's right for your community's size and needs."
+        title="Subscription Management"
+        description="View your current plan and billing details."
       />
-      <div className="grid gap-8 md:grid-cols-3">
-        {plans.map(plan => (
-            <Card key={plan.name} className="flex flex-col">
-                <CardHeader>
-                    <CardTitle>{plan.name}</CardTitle>
-                    <CardDescription>{plan.users} Users</CardDescription>
-                    <div className="pt-4">
-                        <span className="text-4xl font-bold">${plan.price}</span>
-                        <span className="text-muted-foreground">/month</span>
-                    </div>
-                </CardHeader>
-                <CardContent className="flex-1">
-                    <ul className="space-y-2">
-                        {plan.features.map(feature => (
-                            <li key={feature} className="flex items-center gap-2">
-                                <Check className="size-4 text-primary" />
-                                <span className="text-sm">{feature}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full">{plan.cta}</Button>
-                </CardFooter>
-            </Card>
-        ))}
-      </div>
+       <Card className="max-w-md">
+            <CardHeader>
+                <CardTitle>Current Plan</CardTitle>
+                <CardDescription>You are currently on the <span className="font-semibold text-primary">Premium Plus</span> plan.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-sm">Includes Smart Scheduling, AI Teaching Material Generator, and Priority Support.</p>
+            </CardContent>
+            <CardFooter className="gap-2">
+                <Button>Upgrade Plan</Button>
+                <Button variant="outline">Update Billing</Button>
+            </CardFooter>
+        </Card>
     </div>
   );
 }

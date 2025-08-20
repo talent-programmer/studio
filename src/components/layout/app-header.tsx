@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -21,7 +22,7 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/smart-scheduling': 'AI Smart Scheduling',
     '/admin/teaching-material': 'AI Teaching Material Generator',
     '/admin/settings': 'Application Settings',
-    '/admin/pricing': 'Subscription Plans',
+    '/admin/pricing': 'Subscription',
     '/terms': 'Terms of Use',
 };
 
