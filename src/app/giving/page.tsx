@@ -1,5 +1,7 @@
+
 'use client';
 
+import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -15,6 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -26,6 +29,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { CreditCard, Landmark } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const givingFormSchema = z.object({
   amount: z.coerce.number().min(1, 'Amount must be at least $1.'),
@@ -43,6 +47,7 @@ type GivingFormValues = z.infer<typeof givingFormSchema>;
 const defaultValues: Partial<GivingFormValues> = {
     amount: 25,
     isRecurring: false,
+    paymentMethod: 'card',
 };
 
 export default function GivingPage() {
@@ -52,6 +57,8 @@ export default function GivingPage() {
         resolver: zodResolver(givingFormSchema),
         defaultValues,
     });
+
+    const paymentMethod = form.watch('paymentMethod');
 
     function onSubmit(data: GivingFormValues) {
         toast({
@@ -149,7 +156,25 @@ export default function GivingPage() {
                         )}
                     />
 
-                    <Button type="submit" className="w-full" size="lg">Give Securely</Button>
+                    {paymentMethod === 'bank' && (
+                        <Alert>
+                            <Landmark className="h-4 w-4" />
+                            <AlertTitle>Bank Transfer Details</AlertTitle>
+                            <AlertDescription>
+                                <p className="mb-2">Please use the following details to make a transfer from your bank. Use your name as the reference.</p>
+                                <div className="text-sm space-y-1">
+                                    <p><strong>Bank Name:</strong> Community First Bank</p>
+                                    <p><strong>Account Name:</strong> Faith Unite Church</p>
+                                    <p><strong>Account Number:</strong> 123-456-7890</p>
+                                    <p><strong>Routing Number:</strong> 0987654321</p>
+                                </div>
+                            </AlertDescription>
+                        </Alert>
+                    )}
+
+                    <Button type="submit" className="w-full" size="lg">
+                        {paymentMethod === 'card' ? 'Give Securely' : 'Submit Donation Record'}
+                    </Button>
                 </form>
             </Form>
         </CardContent>
