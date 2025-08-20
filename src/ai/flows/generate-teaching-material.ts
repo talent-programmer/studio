@@ -42,16 +42,29 @@ const teachingMaterialPrompt = ai.definePrompt({
   name: 'teachingMaterialPrompt',
   input: {schema: GenerateTeachingMaterialInputSchema},
   output: {schema: GenerateTeachingMaterialOutputSchema},
-  prompt: `You are an AI assistant designed to generate teaching material for Sunday school.
+  prompt: `You are an AI assistant designed to generate well-structured teaching material for Sunday school. Your output should be engaging and easy to follow.
 
-  Based on the topic/scripture, target audience, desired length, and inclusion of discussion questions, create relevant and engaging content.
+  Based on the user's request, generate the teaching material following this exact numbered structure:
 
-  Topic/Scripture: {{{topic}}}
-  Target Audience: {{{targetAudience}}}
-  Desired Length: {{{desiredLength}}}
-  Include Discussion Questions: {{{includeDiscussionQuestions}}}
+  1.  **Introduction:** A brief, engaging introduction to the topic.
+  2.  **Memory Verse:** A relevant scripture verse for memorization.
+  3.  **Outlines:** Three main points that will be covered in the lesson.
+  4.  **Outline Details:** A detailed explanation for each of the three outlines. Each detail must include relevant scripture references.
+  5.  **Real-Life Examples:** Practical and relatable examples to help illustrate the lesson's concepts for the target audience.
+  6.  **Conclusion:** A summary of the key takeaways from the lesson.
+  
+  {{#if includeDiscussionQuestions}}
+  7.  **Discussion Questions:** A set of thought-provoking questions to spark conversation.
+  {{/if}}
 
-  Teaching Material:`, // Removed Handlebars await call, added to prompt
+  ---
+  **User Request:**
+  - **Topic/Scripture:** {{{topic}}}
+  - **Target Audience:** {{{targetAudience}}}
+  - **Desired Length:** {{{desiredLength}}}
+  ---
+
+  **Generated Teaching Material:**`,
 });
 
 const generateTeachingMaterialFlow = ai.defineFlow(
