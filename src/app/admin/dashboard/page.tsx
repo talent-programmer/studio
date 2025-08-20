@@ -16,8 +16,8 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart } from 'recharts';
-import { monthlyGivingChartData, attendanceChartData, members, memberGrowthChartData } from '@/lib/data';
-import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus } from 'lucide-react';
+import { monthlyGivingChartData, attendanceChartData, members, memberGrowthChartData, volunteerCommitmentData } from '@/lib/data';
+import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus, Star } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { format, parseISO, subDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,13 @@ const memberGrowthChartConfig = {
     newMembers: {
         label: "New Members",
         color: "hsl(var(--chart-2))",
+    }
+}
+
+const volunteerCommitmentChartConfig = {
+    commitments: {
+        label: "Commitments",
+        color: "hsl(var(--chart-3))",
     }
 }
 
@@ -217,27 +224,58 @@ export default function AdminDashboardPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <UserPlus className="size-5 text-primary" />
-                New Member Growth
-            </CardTitle>
-            <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
-                <LineChart data={memberGrowthChartData}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)}/>
-                    <YAxis />
-                    <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
-                    <Line type="monotone" dataKey="newMembers" stroke="var(--color-newMembers)" strokeWidth={2} dot={{r: 4}} />
-                </LineChart>
-            </ChartContainer>
-          </CardContent>
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <UserPlus className="size-5 text-primary" />
+                    New Member Growth
+                </CardTitle>
+                <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
+                    <LineChart data={memberGrowthChartData}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)}/>
+                        <YAxis />
+                        <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
+                        <Line type="monotone" dataKey="newMembers" stroke="var(--color-newMembers)" strokeWidth={2} dot={{r: 4}} />
+                    </LineChart>
+                </ChartContainer>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Star className="size-5 text-primary" />
+                    Top Volunteers
+                </CardTitle>
+                <CardDescription>Volunteer commitment levels.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={volunteerCommitmentChartConfig} className="h-[300px] w-full">
+                <BarChart accessibilityLayer data={volunteerCommitmentData} layout="vertical" margin={{ left: 10 }}>
+                    <CartesianGrid horizontal={false} />
+                    <YAxis
+                        dataKey="name"
+                        type="category"
+                        tickLine={false}
+                        tickMargin={10}
+                        axisLine={false}
+                    />
+                    <XAxis dataKey="commitments" type="number" hide />
+                    <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                    />
+                    <Bar dataKey="commitments" fill="var(--color-commitments)" radius={4} />
+                </BarChart>
+                </ChartContainer>
+            </CardContent>
         </Card>
       </div>
     </div>
   );
 }
+
+    
