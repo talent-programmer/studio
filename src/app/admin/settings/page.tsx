@@ -12,34 +12,47 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { bankDetails as initialBankDetails } from '@/lib/settings';
-import type { BankDetails } from '@/lib/types';
+import { givingSettings as initialGivingSettings } from '@/lib/settings';
+import type { GivingSettings } from '@/lib/types';
 
-const bankDetailsSchema = z.object({
+const settingsSchema = z.object({
     bankName: z.string().min(2, "Bank name must be at least 2 characters."),
     accountName: z.string().min(2, "Account name must be at least 2 characters."),
     accountNumber: z.string().min(5, "Account number must be at least 5 characters."),
     routingNumber: z.string().min(9, "Routing number must be at least 9 characters."),
+    zelleEmail: z.string().email("Please enter a valid email for Zelle."),
 });
 
-type BankDetailsFormValues = z.infer<typeof bankDetailsSchema>;
+type SettingsFormValues = z.infer<typeof settingsSchema>;
 
 export default function SettingsPage() {
     const { toast } = useToast();
-    const [bankDetails, setBankDetails] = React.useState<BankDetails>(initialBankDetails);
+    const [givingSettings, setGivingSettings] = React.useState<GivingSettings>(initialGivingSettings);
 
-    const form = useForm<BankDetailsFormValues>({
-        resolver: zodResolver(bankDetailsSchema),
-        defaultValues: bankDetails
+    const form = useForm<SettingsFormValues>({
+        resolver: zodResolver(settingsSchema),
+        defaultValues: {
+            ...givingSettings.bankDetails,
+            zelleEmail: givingSettings.zelleEmail,
+        }
     });
 
-    const onSubmit = (data: BankDetailsFormValues) => {
+    const onSubmit = (data: SettingsFormValues) => {
         // In a real app, you'd save this to a database.
         // For this prototype, we'll just update the state and show a toast.
-        setBankDetails(data);
+        const newSettings: GivingSettings = {
+            bankDetails: {
+                bankName: data.bankName,
+                accountName: data.accountName,
+                accountNumber: data.accountNumber,
+                routingNumber: data.routingNumber,
+            },
+            zelleEmail: data.zelleEmail,
+        };
+        setGivingSettings(newSettings);
         toast({
             title: "Settings Saved",
-            description: "Your bank transfer details have been updated.",
+            description: "Your payment details have been updated.",
         });
     };
 
@@ -49,16 +62,16 @@ export default function SettingsPage() {
                 title="Application Settings"
                 description="Manage global settings for the application."
             />
-            <Card>
-                <CardHeader>
-                    <CardTitle>Bank Transfer Details</CardTitle>
-                    <CardDescription>
-                        This information will be displayed to members who choose to give via bank transfer.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-lg">
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Bank Transfer Details</CardTitle>
+                            <CardDescription>
+                                This information will be displayed to members who choose to give via bank transfer.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6 max-w-lg">
                             <FormField
                                 control={form.control}
                                 name="bankName"
@@ -111,11 +124,34 @@ export default function SettingsPage() {
                                     </FormItem>
                                 )}
                             />
-                            <Button type="submit">Save Changes</Button>
-                        </form>
-                    </Form>
-                </CardContent>
-            </Card>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Zelle Details</CardTitle>
+                            <CardDescription>
+                                This information will be displayed to members who choose to give via Zelle.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6 max-w-lg">
+                            <FormField
+                                control={form.control}
+                                name="zelleEmail"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Zelle Email or Phone</FormLabel>
+                                        <FormControl>
+                                            <Input {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </CardContent>
+                    </Card>
+                    <Button type="submit">Save Changes</Button>
+                </form>
+            </Form>
         </div>
     );
 }

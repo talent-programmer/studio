@@ -28,16 +28,16 @@ import {
   } from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
-import { CreditCard, Landmark } from 'lucide-react';
+import { CreditCard, Landmark, Send } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { bankDetails } from '@/lib/settings';
+import { givingSettings } from '@/lib/settings';
 
 const givingFormSchema = z.object({
   amount: z.coerce.number().min(1, 'Amount must be at least $1.'),
   fund: z.string({
     required_error: 'Please select a fund to support.',
   }),
-  paymentMethod: z.enum(['card', 'bank'], {
+  paymentMethod: z.enum(['card', 'bank', 'zelle'], {
     required_error: 'You need to select a payment method.',
   }),
   isRecurring: z.boolean().default(false),
@@ -134,7 +134,7 @@ export default function GivingPage() {
                                     <RadioGroup
                                     onValueChange={field.onChange}
                                     defaultValue={field.value}
-                                    className="grid grid-cols-2 gap-4"
+                                    className="grid grid-cols-1 md:grid-cols-3 gap-4"
                                     >
                                         <FormItem>
                                             <RadioGroupItem value="card" id="card" className="peer sr-only" />
@@ -148,6 +148,13 @@ export default function GivingPage() {
                                             <Label htmlFor="bank" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                                 <Landmark className="mb-3 h-6 w-6" />
                                                 Bank Transfer
+                                            </Label>
+                                        </FormItem>
+                                        <FormItem>
+                                            <RadioGroupItem value="zelle" id="zelle" className="peer sr-only" />
+                                            <Label htmlFor="zelle" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                                                <Send className="mb-3 h-6 w-6" />
+                                                Zelle
                                             </Label>
                                         </FormItem>
                                     </RadioGroup>
@@ -164,10 +171,23 @@ export default function GivingPage() {
                             <AlertDescription>
                                 <p className="mb-2">Please use the following details to make a transfer from your bank. Use your name as the reference.</p>
                                 <div className="text-sm space-y-1">
-                                    <p><strong>Bank Name:</strong> {bankDetails.bankName}</p>
-                                    <p><strong>Account Name:</strong> {bankDetails.accountName}</p>
-                                    <p><strong>Account Number:</strong> {bankDetails.accountNumber}</p>
-                                    <p><strong>Routing Number:</strong> {bankDetails.routingNumber}</p>
+                                    <p><strong>Bank Name:</strong> {givingSettings.bankDetails.bankName}</p>
+                                    <p><strong>Account Name:</strong> {givingSettings.bankDetails.accountName}</p>
+                                    <p><strong>Account Number:</strong> {givingSettings.bankDetails.accountNumber}</p>
+                                    <p><strong>Routing Number:</strong> {givingSettings.bankDetails.routingNumber}</p>
+                                </div>
+                            </AlertDescription>
+                        </Alert>
+                    )}
+
+                    {paymentMethod === 'zelle' && (
+                         <Alert>
+                            <Send className="h-4 w-4" />
+                            <AlertTitle>Zelle Transfer Details</AlertTitle>
+                            <AlertDescription>
+                                <p>Please use the following email address to send your donation via Zelle:</p>
+                                <div className="text-sm font-medium mt-2">
+                                    <p>{givingSettings.zelleEmail}</p>
                                 </div>
                             </AlertDescription>
                         </Alert>

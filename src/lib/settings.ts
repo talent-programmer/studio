@@ -1,9 +1,12 @@
 
-import type { BankDetails } from './types';
+import type { GivingSettings } from './types';
 
-export const bankDetails: BankDetails = {
-    bankName: 'Community First Bank',
-    accountName: 'Faith Unite Church',
-    accountNumber: '123-456-7890',
-    routingNumber: '0987654321'
+export const givingSettings: GivingSettings = {
+    bankDetails: {
+        bankName: 'Community First Bank',
+        accountName: 'Faith Unite Church',
+        accountNumber: '123-456-7890',
+        routingNumber: '0987654321'
+    },
+    zelleEmail: 'giving@faithunite.com'
 };

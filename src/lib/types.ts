@@ -64,3 +64,8 @@ export type BankDetails = {
     accountNumber: string;
     routingNumber: string;
 };
+
+export type GivingSettings = {
+    bankDetails: BankDetails;
+    zelleEmail: string;
+}
