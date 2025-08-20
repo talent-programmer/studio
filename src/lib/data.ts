@@ -73,10 +73,10 @@ export const offeringData: Offering[] = [
 ];
 
 export const attendanceData: AttendanceRecord[] = [
-    { id: '1', date: '2024-07-07', men: 50, women: 65, youth: 25, children: 30 },
-    { id: '2', date: '2024-07-14', men: 48, women: 62, youth: 22, children: 28 },
-    { id: '3', date: '2024-07-21', men: 55, women: 70, youth: 30, children: 35 },
-    { id: '4', date: '2024-07-28', men: 52, women: 68, youth: 28, children: 32 },
+    { id: '1', date: '2024-07-07', serviceType: 'Sunday Service', men: 50, women: 65, youth: 25, children: 30 },
+    { id: '2', date: '2024-07-14', serviceType: 'Sunday Service', men: 48, women: 62, youth: 22, children: 28 },
+    { id: '3', date: '2024-07-21', serviceType: 'Sunday Service', men: 55, women: 70, youth: 30, children: 35 },
+    { id: '4', date: '2024-07-28', serviceType: 'Special Service', men: 52, women: 68, youth: 28, children: 32 },
 ];
 
 export const members: Member[] = [

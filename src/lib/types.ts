@@ -22,6 +22,7 @@ export type Offering = {
 export type AttendanceRecord = {
   id: string;
   date: string;
+  serviceType: 'Sunday Service' | 'Midweek Service' | 'Special Service';
   men: number;
   women: number;
   youth: number;

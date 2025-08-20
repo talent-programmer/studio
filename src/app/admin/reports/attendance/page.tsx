@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { attendanceData } from '@/lib/data';
 import { Download, Upload } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function AttendanceReportsPage() {
     const getTotal = (record: (typeof attendanceData)[0]) => {
@@ -50,6 +51,7 @@ export default function AttendanceReportsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
+                <TableHead>Service Type</TableHead>
                 <TableHead className="text-center">Men</TableHead>
                 <TableHead className="text-center">Women</TableHead>
                 <TableHead className="text-center">Youth</TableHead>
@@ -62,6 +64,9 @@ export default function AttendanceReportsPage() {
                 <TableRow key={record.id}>
                   <TableCell className="font-medium">
                     {new Date(record.date).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{record.serviceType}</Badge>
                   </TableCell>
                   <TableCell className="text-center text-muted-foreground">{record.men}</TableCell>
                   <TableCell className="text-center text-muted-foreground">{record.women}</TableCell>
