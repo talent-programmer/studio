@@ -42,29 +42,24 @@ const teachingMaterialPrompt = ai.definePrompt({
   name: 'teachingMaterialPrompt',
   input: {schema: GenerateTeachingMaterialInputSchema},
   output: {schema: GenerateTeachingMaterialOutputSchema},
-  prompt: `You are an AI assistant designed to generate well-structured teaching material for Sunday school. Your output should be engaging and easy to follow.
+  prompt: `You are an AI assistant designed to generate well-structured teaching material for Sunday school. 
+  Your output should be engaging, easy to follow, and consist of only plain text. 
+  Do not use any special characters for formatting, such as asterisks for bolding, or any markdown.
 
-  Based on the user's request, generate the teaching material following this exact numbered structure:
+  Based on the user's request (Topic: {{{topic}}}, Target Audience: {{{targetAudience}}}), generate the teaching material following this exact numbered structure:
 
-  1.  **Introduction:** A brief, engaging introduction to the topic.
-  2.  **Memory Verse:** A relevant scripture verse for memorization.
-  3.  **Outlines:** Three main points that will be covered in the lesson.
-  4.  **Outline Details:** A detailed explanation for each of the three outlines. Each detail must include relevant scripture references.
-  5.  **Real-Life Examples:** Practical and relatable examples to help illustrate the lesson's concepts for the target audience.
-  6.  **Conclusion:** A summary of the key takeaways from the lesson.
+  1. Introduction: A brief, engaging introduction to the topic.
+  2. Memory Verse: A relevant scripture verse for memorization.
+  3. Outlines: Three main points that will be covered in the lesson.
+  4. Outline Details: A detailed explanation for each of the three outlines. Each detail must include relevant scripture references.
+  5. Real-Life Examples: Practical and relatable examples to help illustrate the lesson's concepts for the target audience.
+  6. Conclusion: A summary of the key takeaways from the lesson.
   
   {{#if includeDiscussionQuestions}}
-  7.  **Discussion Questions:** A set of thought-provoking questions to spark conversation.
+  7. Discussion Questions: A set of thought-provoking questions to spark conversation.
   {{/if}}
 
-  ---
-  **User Request:**
-  - **Topic/Scripture:** {{{topic}}}
-  - **Target Audience:** {{{targetAudience}}}
-  - **Desired Length:** {{{desiredLength}}}
-  ---
-
-  **Generated Teaching Material:**`,
+  Generated Teaching Material:`,
 });
 
 const generateTeachingMaterialFlow = ai.defineFlow(
