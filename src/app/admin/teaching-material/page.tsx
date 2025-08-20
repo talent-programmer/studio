@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -179,9 +180,10 @@ export default function TeachingMaterialPage() {
                 )}
                 {result && (
                     <div
-                        className="prose prose-sm max-w-none text-foreground"
-                        dangerouslySetInnerHTML={{ __html: result.teachingMaterial.replace(/\n/g, '<br />') }}
-                    />
+                        className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap"
+                    >
+                      {result.teachingMaterial}
+                    </div>
                 )}
                 {!isLoading && !result && <p className="text-sm text-muted-foreground">Your generated lesson will appear here.</p>}
             </CardContent>
