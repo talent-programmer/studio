@@ -21,7 +21,6 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/reports/offerings': 'Offering Reports',
     '/admin/reports/attendance': 'Attendance Reports',
     '/admin/attendance': 'Record Attendance',
-    '/admin/smart-scheduling': 'AI Smart Scheduling',
     '/admin/teaching-material': 'AI Teaching Material Generator',
     '/admin/settings': 'Application Settings',
     '/admin/pricing': 'Subscription',

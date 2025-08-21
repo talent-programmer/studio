@@ -23,7 +23,6 @@ import {
   MessageSquare,
   Settings,
   Users,
-  Wand2,
   Video,
   UserSquare,
   BookMarked,
@@ -54,7 +53,6 @@ const adminRoutes = [
 ];
 
 const aiRoutes = [
-  { href: '/admin/smart-scheduling', label: 'Smart Scheduling', icon: Wand2 },
   { href: '/admin/teaching-material', label: 'Teaching Material AI', icon: BookOpen },
 ];
 
