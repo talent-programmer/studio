@@ -30,7 +30,7 @@ export type AttendanceRecord = {
 };
 
 export type Member = {
-  id: string;
+  id:string;
   name: string;
   email: string;
   address: string;
@@ -69,3 +69,11 @@ export type GivingSettings = {
     bankDetails: BankDetails;
     zelleEmail: string;
 }
+
+export type SundaySchoolMaterial = {
+    id: string;
+    teacher: string;
+    date: string;
+    content: string;
+    status: 'published' | 'archived' | 'draft';
+};

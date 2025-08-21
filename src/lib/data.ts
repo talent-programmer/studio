@@ -1,5 +1,5 @@
 
-import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup } from './types';
+import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup, SundaySchoolMaterial } from './types';
 
 export const upcomingActivities: Activity[] = [
   {
@@ -159,4 +159,33 @@ export const subgroups: Subgroup[] = [
     { id: '4', name: 'Community Outreach', description: 'Organizes and runs community service events.', leaderName: 'Alice Johnson', memberCount: 15 },
 ];
 
-    
+export const sundaySchoolData: SundaySchoolMaterial[] = [
+    { 
+        id: '1', 
+        teacher: 'Alice Johnson', 
+        date: '2024-07-28', 
+        content: 'Lesson 1: The Story of Creation. We will explore Genesis 1 and learn about God\'s power and creativity. Activities will include drawing our favorite animals.', 
+        status: 'published' 
+    },
+    { 
+        id: '2', 
+        teacher: 'Bob Williams', 
+        date: '2024-08-04', 
+        content: 'Lesson 2: Noah\'s Ark. We will learn about obedience and God\'s promises through the story of Noah. We will build a small ark with craft sticks.', 
+        status: 'published' 
+    },
+    { 
+        id: '3', 
+        teacher: 'Alice Johnson', 
+        date: '2024-08-11', 
+        content: 'Lesson 3: David and Goliath. A lesson on courage and faith. We will discuss how we can face our own "giants".', 
+        status: 'draft' 
+    },
+    { 
+        id: '4', 
+        teacher: 'Charlie Brown', 
+        date: '2024-07-21', 
+        content: 'Lesson from last week: The Good Samaritan. Discussing the importance of kindness to everyone.', 
+        status: 'archived' 
+    },
+];

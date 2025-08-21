@@ -26,12 +26,14 @@ import {
   Wand2,
   Video,
   UserSquare,
+  BookMarked
 } from 'lucide-react';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
   { href: '/sermons', label: 'Sermons', icon: Video },
+  { href: '/sundayschool', label: 'Sunday School', icon: BookMarked },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
   { href: '/giving', label: 'Online Giving', icon: DollarSign },
   { href: '/chat', label: 'Community Chat', icon: MessageSquare },
@@ -44,6 +46,7 @@ const adminRoutes = [
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },
+  { href: '/admin/sundayschool', label: 'Sunday School Editor', icon: BookMarked },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
   { href: '/admin/pricing', label: 'Subscription', icon: DollarSign },
 ];

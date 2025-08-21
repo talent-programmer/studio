@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -14,6 +13,7 @@ const pathToTitle: { [key: string]: string } = {
     '/giving': 'Online Giving',
     '/chat': 'Community Chat',
     '/profile': 'Profile & Settings',
+    '/sundayschool': 'Sunday School',
     '/admin/dashboard': 'Admin Analytics',
     '/admin/members': 'Member Directory',
     '/admin/subgroups': 'Subgroup Management',
@@ -24,6 +24,7 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/teaching-material': 'AI Teaching Material Generator',
     '/admin/settings': 'Application Settings',
     '/admin/pricing': 'Subscription',
+    '/admin/sundayschool': 'Sunday School Editor',
     '/terms': 'Terms of Use',
 };
 
