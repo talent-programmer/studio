@@ -24,7 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { offeringData as initialOfferingData } from '@/lib/data';
+import { offeringData as initialOfferingData, members } from '@/lib/data';
 import type { Offering } from '@/lib/types';
 import { Download, Upload, MoreHorizontal, Trash2, Edit, Calendar as CalendarIcon, PlusCircle } from 'lucide-react';
 import {
@@ -136,6 +136,16 @@ export default function OfferingReportsPage() {
     }).format(amount);
   };
 
+  const email = form.watch('email');
+
+  React.useEffect(() => {
+    const matchedMember = members.find(member => member.email === email);
+    if (matchedMember) {
+        form.setValue('name', matchedMember.name);
+    }
+  }, [email, form]);
+
+
   return (
     <div>
       <PageHeader
@@ -239,17 +249,17 @@ export default function OfferingReportsPage() {
                         </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
-                            <FormField control={form.control} name="name" render={({ field }) => (
+                             <FormField control={form.control} name="email" render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Full Name</FormLabel>
-                                <FormControl><Input {...field} /></FormControl>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl><Input type="email" placeholder="member@example.com" {...field} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
-                            <FormField control={form.control} name="email" render={({ field }) => (
+                            <FormField control={form.control} name="name" render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl><Input type="email" {...field} /></FormControl>
+                                <FormLabel>Full Name</FormLabel>
+                                <FormControl><Input {...field} readOnly={!!members.find(m => m.email === email)} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
