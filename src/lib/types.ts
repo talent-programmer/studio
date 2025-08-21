@@ -1,13 +1,13 @@
 
-export type Activity = {
+export type ChurchEvent = {
   id: string;
   title: string;
   date: string;
   time: string;
+  location: string;
   description: string;
-  volunteersNeeded: number;
-  volunteersSignedUp: number;
-  category: 'Event' | 'Meeting' | 'Service';
+  imageUrl?: string;
+  category: 'Event' | 'Meeting' | 'Service' | 'Volunteer';
 };
 
 export type Offering = {

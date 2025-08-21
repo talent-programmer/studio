@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { upcomingActivities } from '@/lib/data';
-import type { Activity } from '@/lib/types';
+import type { ChurchEvent } from '@/lib/types';
 import { addDays, format, isSameDay } from 'date-fns';
 
 export default function CalendarPage() {
@@ -20,9 +21,8 @@ export default function CalendarPage() {
         title: 'Community Food Drive',
         date: format(addDays(today, 5), 'yyyy-MM-dd'),
         time: '9:00 AM - 1:00 PM',
+        location: 'Parking Lot',
         description: 'Help sort and distribute food to those in need.',
-        volunteersNeeded: 10,
-        volunteersSignedUp: 5,
         category: 'Event',
       },
       {
@@ -30,9 +30,8 @@ export default function CalendarPage() {
         title: 'Bible Study',
         date: format(addDays(today, 2), 'yyyy-MM-dd'),
         time: '7:00 PM',
+        location: 'Fellowship Hall',
         description: 'Deep dive into the book of Romans.',
-        volunteersNeeded: 0,
-        volunteersSignedUp: 0,
         category: 'Event',
       },
   ];
@@ -80,13 +79,13 @@ export default function CalendarPage() {
                 <CardContent>
                     {selectedDayActivities.length > 0 ? (
                         <ul className="space-y-4">
-                            {selectedDayActivities.map((activity: Activity) => (
+                            {selectedDayActivities.map((activity: ChurchEvent) => (
                                 <li key={activity.id} className="p-4 bg-secondary/50 rounded-lg">
                                     <h3 className="font-semibold text-base mb-1 flex justify-between items-center">
                                         {activity.title}
                                         <Badge variant={activity.category === 'Service' ? 'default' : 'secondary'}>{activity.category}</Badge>
                                     </h3>
-                                    <p className="text-sm text-muted-foreground">{activity.time}</p>
+                                    <p className="text-sm text-muted-foreground">{activity.time} &bull; {activity.location}</p>
                                     <p className="text-sm mt-2">{activity.description}</p>
                                 </li>
                             ))}

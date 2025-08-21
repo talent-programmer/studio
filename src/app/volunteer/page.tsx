@@ -21,22 +21,23 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { volunteerOpportunities as initialVolunteerOpportunities } from '@/lib/data';
-import type { Activity } from '@/lib/types';
+import type { ChurchEvent } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 
 export default function VolunteerPage() {
   const { toast } = useToast();
-  const [opportunities, setOpportunities] = React.useState<Activity[]>(initialVolunteerOpportunities);
+  // In a real app, volunteersSignedUp would be managed dynamically
+  const [opportunities, setOpportunities] = React.useState(initialVolunteerOpportunities.map(o => ({...o, volunteersSignedUp: Math.floor(Math.random() * (o.volunteersNeeded || 5)), volunteersNeeded: o.volunteersNeeded || 5 })));
 
   const handleSignUp = (opportunityId: string) => {
     let opportunityTitle = '';
     
     setOpportunities(currentOpportunities =>
       currentOpportunities.map(opp => {
-        if (opp.id === opportunityId && opp.volunteersSignedUp < opp.volunteersNeeded) {
+        if (opp.id === opportunityId && opp.volunteersSignedUp! < opp.volunteersNeeded!) {
           opportunityTitle = opp.title;
-          return { ...opp, volunteersSignedUp: opp.volunteersSignedUp + 1 };
+          return { ...opp, volunteersSignedUp: opp.volunteersSignedUp! + 1 };
         }
         return opp;
       })
@@ -90,7 +91,7 @@ export default function VolunteerPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-2">
-                          <Progress value={(opp.volunteersSignedUp / opp.volunteersNeeded) * 100} />
+                          <Progress value={(opp.volunteersSignedUp! / opp.volunteersNeeded!) * 100} />
                           <span className="text-xs text-muted-foreground text-center">
                             {opp.volunteersSignedUp} of {opp.volunteersNeeded}
                           </span>
@@ -99,7 +100,7 @@ export default function VolunteerPage() {
                       <TableCell className="text-right">
                         <Button
                           size="sm"
-                          disabled={opp.volunteersSignedUp >= opp.volunteersNeeded}
+                          disabled={opp.volunteersSignedUp! >= opp.volunteersNeeded!}
                           onClick={() => handleSignUp(opp.id)}
                         >
                           Sign Up

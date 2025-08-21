@@ -28,11 +28,13 @@ import {
   BookMarked,
   Sparkles,
   Megaphone,
+  PartyPopper,
 } from 'lucide-react';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
+  { href: '/events', label: 'Events', icon: PartyPopper },
   { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/sundayschool', label: 'Sunday School', icon: BookMarked },
   { href: '/bible-storyteller', label: 'Bible Storyteller', icon: Sparkles },
@@ -45,6 +47,7 @@ const adminRoutes = [
   { href: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
   { href: '/admin/members', label: 'Member Directory', icon: Users },
   { href: '/admin/subgroups', label: 'Subgroups', icon: UserSquare },
+  { href: '/admin/events', label: 'Event Management', icon: PartyPopper },
   { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },

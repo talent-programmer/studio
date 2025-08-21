@@ -1,15 +1,14 @@
 
-import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup, SundaySchoolMaterial, Announcement } from './types';
+import type { ChurchEvent, Offering, AttendanceRecord, Member, Sermon, Subgroup, SundaySchoolMaterial, Announcement } from './types';
 
-export const upcomingActivities: Activity[] = [
+export const upcomingActivities: ChurchEvent[] = [
   {
     id: '1',
     title: 'Sunday Morning Service',
     date: '2024-07-28',
     time: '10:00 AM',
+    location: 'Main Sanctuary',
     description: 'Join us for our weekly worship service.',
-    volunteersNeeded: 5,
-    volunteersSignedUp: 3,
     category: 'Service',
   },
   {
@@ -17,9 +16,8 @@ export const upcomingActivities: Activity[] = [
     title: 'Youth Group Night',
     date: '2024-07-31',
     time: '7:00 PM',
+    location: 'Youth Hall',
     description: 'Games, discussion, and fun for all youth.',
-    volunteersNeeded: 2,
-    volunteersSignedUp: 2,
     category: 'Event',
   },
   {
@@ -27,34 +25,64 @@ export const upcomingActivities: Activity[] = [
     title: 'Leadership Meeting',
     date: '2024-08-02',
     time: '6:30 PM',
+    location: 'Conference Room',
     description: 'Monthly meeting for church leadership.',
-    volunteersNeeded: 0,
-    volunteersSignedUp: 0,
     category: 'Meeting',
   },
 ];
 
-export const volunteerOpportunities: Activity[] = [
+export const volunteerOpportunities: ChurchEvent[] = [
   {
     id: '1',
     title: 'Sunday School Teacher',
     date: 'Weekly',
     time: '10:00 AM',
+    location: 'Classroom 2',
     description: 'Teach children about faith in an engaging way.',
-    volunteersNeeded: 4,
-    volunteersSignedUp: 2,
-    category: 'Service',
+    category: 'Volunteer',
   },
   {
     id: '4',
     title: 'Community Food Drive',
     date: '2024-08-10',
     time: '9:00 AM - 1:00 PM',
+    location: 'Parking Lot',
     description: 'Help sort and distribute food to those in need.',
-    volunteersNeeded: 10,
-    volunteersSignedUp: 5,
-    category: 'Event',
+    category: 'Volunteer',
   },
+];
+
+export const events: ChurchEvent[] = [
+    {
+        id: 'ev1',
+        title: 'Annual Church Picnic',
+        date: '2024-08-17',
+        time: '12:00 PM - 4:00 PM',
+        location: 'Central Park, Meadow',
+        description: 'Join us for a day of fun, food, and fellowship! We\'ll have games for all ages, a potluck lunch, and plenty of time to connect.',
+        imageUrl: 'https://placehold.co/600x400.png',
+        category: 'Event'
+    },
+    {
+        id: 'ev2',
+        title: 'Guest Speaker Night',
+        date: '2024-09-05',
+        time: '7:00 PM',
+        location: 'Main Sanctuary',
+        description: 'We are excited to welcome Dr. Emily Carter who will be sharing a special message on finding purpose.',
+        imageUrl: 'https://placehold.co/600x400.png',
+        category: 'Event'
+    },
+    {
+        id: 'ev3',
+        title: 'Worship & Prayer Night',
+        date: '2024-09-20',
+        time: '7:30 PM',
+        location: 'Main Sanctuary',
+        description: 'A dedicated evening of worship, prayer, and reflection. Come seek God\'s presence with us.',
+        imageUrl: 'https://placehold.co/600x400.png',
+        category: 'Service'
+    }
 ];
 
 export const announcements: Announcement[] = [

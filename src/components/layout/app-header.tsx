@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 const pathToTitle: { [key: string]: string } = {
     '/dashboard': 'Dashboard',
     '/calendar': 'Activity Calendar',
+    '/events': 'Events',
     '/sermons': 'Sermons',
     '/volunteer': 'Volunteer Management',
     '/giving': 'Online Giving',
@@ -19,6 +20,7 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/members': 'Member Directory',
     '/admin/subgroups': 'Subgroup Management',
     '/admin/announcements': 'Announcement Management',
+    '/admin/events': 'Event Management',
     '/admin/reports/offerings': 'Offering Reports',
     '/admin/reports/attendance': 'Attendance Reports',
     '/admin/attendance': 'Record Attendance',
