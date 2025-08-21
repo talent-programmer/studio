@@ -27,6 +27,7 @@ import {
   UserSquare,
   BookMarked,
   Sparkles,
+  Megaphone,
 } from 'lucide-react';
 
 const memberRoutes = [
@@ -44,6 +45,7 @@ const adminRoutes = [
   { href: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
   { href: '/admin/members', label: 'Member Directory', icon: Users },
   { href: '/admin/subgroups', label: 'Subgroups', icon: UserSquare },
+  { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },

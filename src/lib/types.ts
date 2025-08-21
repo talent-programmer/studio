@@ -77,3 +77,9 @@ export type SundaySchoolMaterial = {
     content: string;
     status: 'published' | 'archived' | 'draft';
 };
+
+export type Announcement = {
+  id: string;
+  title: string;
+  content: string;
+};

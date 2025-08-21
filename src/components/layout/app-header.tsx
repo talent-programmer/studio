@@ -18,6 +18,7 @@ const pathToTitle: { [key: string]: string } = {
     '/admin/dashboard': 'Admin Analytics',
     '/admin/members': 'Member Directory',
     '/admin/subgroups': 'Subgroup Management',
+    '/admin/announcements': 'Announcement Management',
     '/admin/reports/offerings': 'Offering Reports',
     '/admin/reports/attendance': 'Attendance Reports',
     '/admin/attendance': 'Record Attendance',

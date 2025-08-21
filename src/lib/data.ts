@@ -1,5 +1,5 @@
 
-import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup, SundaySchoolMaterial } from './types';
+import type { Activity, Offering, AttendanceRecord, Member, Sermon, Subgroup, SundaySchoolMaterial, Announcement } from './types';
 
 export const upcomingActivities: Activity[] = [
   {
@@ -57,7 +57,7 @@ export const volunteerOpportunities: Activity[] = [
   },
 ];
 
-export const announcements = [
+export const announcements: Announcement[] = [
     { id: '1', title: 'New Sermon Series', content: 'Starting this Sunday, we begin our new series on the book of Psalms. Don\'t miss it!' },
     { id: '2', title: 'Church Picnic', content: 'Join us for our annual church picnic on August 17th at Central Park. Sign up in the foyer.' },
     { id: '3', title: 'Call for Volunteers', content: 'We are in need of more volunteers for our childrens ministry. Please see Pastor John if you are interested.' },
