@@ -26,7 +26,8 @@ import {
   Wand2,
   Video,
   UserSquare,
-  BookMarked
+  BookMarked,
+  Sparkles,
 } from 'lucide-react';
 
 const memberRoutes = [
@@ -34,6 +35,7 @@ const memberRoutes = [
   { href: '/calendar', label: 'Activity Calendar', icon: Calendar },
   { href: '/sermons', label: 'Sermons', icon: Video },
   { href: '/sundayschool', label: 'Sunday School', icon: BookMarked },
+  { href: '/bible-storyteller', label: 'Bible Storyteller', icon: Sparkles },
   { href: '/volunteer', label: 'Volunteer', icon: HandHeart },
   { href: '/giving', label: 'Online Giving', icon: DollarSign },
   { href: '/chat', label: 'Community Chat', icon: MessageSquare },

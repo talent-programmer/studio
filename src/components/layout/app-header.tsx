@@ -14,6 +14,7 @@ const pathToTitle: { [key: string]: string } = {
     '/chat': 'Community Chat',
     '/profile': 'Profile & Settings',
     '/sundayschool': 'Sunday School',
+    '/bible-storyteller': 'Bible Storyteller',
     '/admin/dashboard': 'Admin Analytics',
     '/admin/members': 'Member Directory',
     '/admin/subgroups': 'Subgroup Management',
