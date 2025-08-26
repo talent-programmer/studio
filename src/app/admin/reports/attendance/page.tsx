@@ -1,3 +1,7 @@
+
+'use client';
+
+import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,13 +19,41 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { attendanceData } from '@/lib/data';
+import { attendanceData as initialAttendanceData } from '@/lib/data';
+import type { AttendanceRecord } from '@/lib/types';
 import { Download, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function AttendanceReportsPage() {
+    const [attendanceData, setAttendanceData] = React.useState<AttendanceRecord[]>(initialAttendanceData);
+
     const getTotal = (record: (typeof attendanceData)[0]) => {
         return record.men + record.women + record.youth + record.children;
+    }
+
+    const handleDownload = () => {
+        const header = ['Date', 'Service Type', 'Men', 'Women', 'Youth', 'Children', 'Total'];
+        const rows = attendanceData.map(record => [
+            record.date,
+            record.serviceType,
+            record.men,
+            record.women,
+            record.youth,
+            record.children,
+            getTotal(record)
+        ].join(','));
+
+        const csvContent = "data:text/csv;charset=utf-8," 
+            + header.join(',') + "\n" 
+            + rows.join('\n');
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "attendance_report.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 
   return (
@@ -34,7 +66,7 @@ export default function AttendanceReportsPage() {
           <Upload className="mr-2 size-4" />
           Upload CSV
         </Button>
-        <Button>
+        <Button onClick={handleDownload}>
           <Download className="mr-2 size-4" />
           Download Data
         </Button>
