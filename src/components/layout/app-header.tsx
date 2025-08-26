@@ -5,7 +5,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { UserNav } from './user-nav';
 import { usePathname } from 'next/navigation';
 
-const pathToTitle: { [key: string]: string } = {
+const pathToTitle: { [key: string]: string | ((pathname: string) => string) } = {
     '/dashboard': 'Dashboard',
     '/calendar': 'Activity Calendar',
     '/events': 'Events',
@@ -32,10 +32,23 @@ const pathToTitle: { [key: string]: string } = {
     '/terms': 'Terms of Use',
 };
 
+const getTitle = (pathname: string): string => {
+    // Dynamic path for event details
+    if (pathname.startsWith('/events/')) {
+        return 'Event Details';
+    }
+
+    const titleOrFn = pathToTitle[pathname];
+    if (typeof titleOrFn === 'function') {
+        return titleOrFn(pathname);
+    }
+    return titleOrFn || 'Faith Unite';
+}
+
 
 export function AppHeader() {
     const pathname = usePathname();
-    const title = pathToTitle[pathname] || 'Faith Unite';
+    const title = getTitle(pathname);
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">

@@ -54,11 +54,11 @@ export default function EventsPage() {
                         <span>{event.location}</span>
                     </div>
                 </div>
-              <CardDescription className="mt-4">{event.description}</CardDescription>
+              <CardDescription className="mt-4 line-clamp-3">{event.description}</CardDescription>
             </CardContent>
             <CardFooter>
               <Button asChild>
-                <Link href="#">
+                <Link href={`/events/${event.id}`}>
                   Learn More
                 </Link>
               </Button>
