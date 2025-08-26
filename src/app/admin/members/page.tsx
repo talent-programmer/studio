@@ -277,7 +277,6 @@ export default function MembersPage() {
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl><SelectTrigger><SelectValue placeholder="Assign a subgroup" /></SelectTrigger></FormControl>
                                         <SelectContent>
-                                            <SelectItem value="">None</SelectItem>
                                             {subgroups.map(sg => (
                                                 <SelectItem key={sg.id} value={sg.name}>{sg.name}</SelectItem>
                                             ))}
