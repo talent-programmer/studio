@@ -8,6 +8,8 @@ import {
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { Toaster } from '@/components/ui/toaster';
 import { AppHeader } from '@/components/layout/app-header';
+import { AppFooter } from '@/components/layout/app-footer';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Faith Unite',
@@ -29,7 +31,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased">
+      <body className={cn('font-body antialiased', 
+        process.env.NEXT_PUBLIC_AUTH_LAYOUT === 'true' ? '' : 'flex'
+      )}>
         <SidebarProvider>
           <Sidebar>
             <AppSidebar />
@@ -39,6 +43,7 @@ export default function RootLayout({
             <main className="flex-1 bg-background">
               <div className="p-4 sm:p-6 lg:p-8">{children}</div>
             </main>
+            <AppFooter />
           </SidebarInset>
         </SidebarProvider>
         <Toaster />
