@@ -5,6 +5,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
@@ -23,9 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { members as initialMembers, subgroups } from '@/lib/data';
-import type { Member } from '@/lib/types';
-import { MoreHorizontal, Trash2, Edit, UserPlus } from 'lucide-react';
+import { subgroups as initialSubgroups } from '@/lib/data';
+import type { Member, Subgroup } from '@/lib/types';
+import { MoreHorizontal, Trash2, Edit, UserPlus, Loader2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -58,6 +59,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const memberSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters."),
@@ -74,13 +77,26 @@ type MemberFormValues = z.infer<typeof memberSchema>;
 
 export default function MembersPage() {
     const { toast } = useToast();
-    const [members, setMembers] = React.useState<Member[]>(initialMembers);
+    const [members, setMembers] = React.useState<Member[]>([]);
+    const [subgroups, setSubgroups] = React.useState<Subgroup[]>(initialSubgroups) // Assuming subgroups are still static for now
+    const [isLoading, setIsLoading] = React.useState(true);
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
     const [isFormOpen, setIsFormOpen] = React.useState(false);
     const [editingMember, setEditingMember] = React.useState<Member | null>(null);
 
     const form = useForm<MemberFormValues>({
         resolver: zodResolver(memberSchema),
     });
+
+    React.useEffect(() => {
+        const unsubscribe = onSnapshot(collection(db, "members"), (snapshot) => {
+            const membersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Member[];
+            setMembers(membersData);
+            setIsLoading(false);
+        });
+        
+        return () => unsubscribe();
+    }, []);
     
     const handleCreateNew = () => {
         setEditingMember(null);
@@ -94,33 +110,51 @@ export default function MembersPage() {
         setIsFormOpen(true);
     };
     
-    const handleDelete = (id: string) => {
-        setMembers(prev => prev.filter(a => a.id !== id));
-        toast({
-            title: "Member Deleted",
-            description: "The member has been successfully removed from the directory.",
-        });
-    };
-
-    const onSubmit = (data: MemberFormValues) => {
-        if (editingMember) {
-            setMembers(prev => prev.map(m => m.id === editingMember.id ? { ...m, ...data } : m));
+    const handleDelete = async (id: string) => {
+        try {
+            await deleteDoc(doc(db, "members", id));
             toast({
-                title: "Member Updated",
-                description: "The member's information has been successfully updated.",
+                title: "Member Deleted",
+                description: "The member has been successfully removed from the directory.",
             });
-        } else {
-            const newMember: Member = {
-                id: `member-${Date.now()}`,
-                ...data,
-            };
-            setMembers(prev => [newMember, ...prev]);
+        } catch (error) {
+            console.error("Error deleting member: ", error);
             toast({
-                title: "Member Added",
-                description: "The new member has been successfully added to the directory.",
+                title: "Error",
+                description: "Failed to delete member. Please try again.",
+                variant: "destructive",
             });
         }
-        setIsFormOpen(false);
+    };
+
+    const onSubmit = async (data: MemberFormValues) => {
+        setIsSubmitting(true);
+        try {
+            if (editingMember) {
+                const memberRef = doc(db, "members", editingMember.id);
+                await updateDoc(memberRef, data);
+                toast({
+                    title: "Member Updated",
+                    description: "The member's information has been successfully updated.",
+                });
+            } else {
+                await addDoc(collection(db, "members"), data);
+                toast({
+                    title: "Member Added",
+                    description: "The new member has been successfully added to the directory.",
+                });
+            }
+            setIsFormOpen(false);
+        } catch (error) {
+            console.error("Error saving member: ", error);
+            toast({
+                title: "Error",
+                description: "Failed to save member. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
 
@@ -154,56 +188,68 @@ export default function MembersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell className="font-medium">{member.name}</TableCell>
-                  <TableCell className="hidden sm:table-cell text-muted-foreground">{member.email}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground">
-                    {member.subgroup ? (
-                        <Badge variant="secondary">{member.subgroup}</Badge>
-                    ) : (
-                        <span className="text-muted-foreground/60">None</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{member.phone}</TableCell>
-                  <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => handleEdit(member)}>
-                            <Edit className="mr-2 h-4 w-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
-                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                </DropdownMenuItem>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This action cannot be undone. This will permanently remove the member from the directory.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleDelete(member.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                        <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-48" /></TableCell>
+                        <TableCell className="hidden lg:table-cell"><Skeleton className="h-6 w-24" /></TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-28" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                    </TableRow>
+                ))
+              ) : (
+                members.map((member) => (
+                    <TableRow key={member.id}>
+                    <TableCell className="font-medium">{member.name}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground">{member.email}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">
+                        {member.subgroup ? (
+                            <Badge variant="secondary">{member.subgroup}</Badge>
+                        ) : (
+                            <span className="text-muted-foreground/60">None</span>
+                        )}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{member.phone}</TableCell>
+                    <TableCell className="text-right">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => handleEdit(member)}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently remove the member from the directory.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDelete(member.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    </TableCell>
+                    </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -223,28 +269,28 @@ export default function MembersPage() {
                              <FormField control={form.control} name="name" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Full Name</FormLabel>
-                                <FormControl><Input {...field} /></FormControl>
+                                <FormControl><Input {...field} disabled={isSubmitting} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={form.control} name="email" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Email</FormLabel>
-                                <FormControl><Input type="email" {...field} /></FormControl>
+                                <FormControl><Input type="email" {...field} disabled={isSubmitting} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={form.control} name="phone" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Phone</FormLabel>
-                                <FormControl><Input {...field} /></FormControl>
+                                <FormControl><Input {...field} disabled={isSubmitting} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={form.control} name="address" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Address</FormLabel>
-                                <FormControl><Input {...field} /></FormControl>
+                                <FormControl><Input {...field} disabled={isSubmitting} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )} />
@@ -252,14 +298,14 @@ export default function MembersPage() {
                                 <FormField control={form.control} name="birthday" render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Birthday</FormLabel>
-                                    <FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl>
+                                    <FormControl><Input placeholder="YYYY-MM-DD" {...field} disabled={isSubmitting} /></FormControl>
                                     <FormMessage />
                                     </FormItem>
                                 )} />
                                 <FormField control={form.control} name="gender" render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Gender</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                                             <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                                             <SelectContent>
                                                 <SelectItem value="Male">Male</SelectItem>
@@ -274,7 +320,7 @@ export default function MembersPage() {
                              <FormField control={form.control} name="subgroup" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Subgroup (Optional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                                         <FormControl><SelectTrigger><SelectValue placeholder="Assign a subgroup" /></SelectTrigger></FormControl>
                                         <SelectContent>
                                             {subgroups.map(sg => (
@@ -287,8 +333,9 @@ export default function MembersPage() {
                             )} />
                         </div>
                         <DialogFooter>
-                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)}>Cancel</Button>
-                            <Button type="submit">
+                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} disabled={isSubmitting}>Cancel</Button>
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {editingMember ? 'Save Changes' : 'Add Member'}
                             </Button>
                         </DialogFooter>

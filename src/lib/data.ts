@@ -107,13 +107,6 @@ export const attendanceData: AttendanceRecord[] = [
     { id: '4', date: '2024-07-28', serviceType: 'Special Service', men: 52, women: 68, youth: 28, children: 32 },
 ];
 
-export const members: Member[] = [
-  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female', birthday: '1985-08-15', subgroup: 'Youth Leaders' },
-  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20', subgroup: 'Welcome Team' },
-  { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male', birthday: '1978-07-30' },
-  { id: '4', name: 'John Doe', email: 'john.doe@example.com', address: '101 Maple St, Anytown, USA', phone: '555-0104', gender: 'Male', birthday: '1988-12-25', subgroup: 'Community Outreach' },
-];
-
 export const sermonData: Sermon[] = [
   {
     id: '1',
@@ -216,4 +209,12 @@ export const sundaySchoolData: SundaySchoolMaterial[] = [
         content: 'Lesson from last week: The Good Samaritan. Discussing the importance of kindness to everyone.', 
         status: 'archived' 
     },
+];
+
+// Placeholder for members data until it's connected to Firestore.
+export const members: Member[] = [
+  { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', address: '123 Main St, Anytown, USA', phone: '555-0101', gender: 'Female', birthday: '1985-08-15', subgroup: 'Youth Leaders' },
+  { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', address: '456 Oak Ave, Anytown, USA', phone: '555-0102', gender: 'Male', birthday: '1992-09-20', subgroup: 'Welcome Team' },
+  { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', address: '789 Pine Ln, Anytown, USA', phone: '555-0103', gender: 'Male', birthday: '1978-07-30' },
+  { id: '4', name: 'John Doe', email: 'john.doe@example.com', address: '101 Maple St, Anytown, USA', phone: '555-0104', gender: 'Male', birthday: '1988-12-25', subgroup: 'Community Outreach' },
 ];
