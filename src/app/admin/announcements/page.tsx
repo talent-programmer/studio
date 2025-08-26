@@ -5,7 +5,9 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "firebase/firestore";
 
+import { db } from '@/lib/firebase';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,9 +25,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { announcements as initialAnnouncements } from '@/lib/data';
 import type { Announcement } from '@/lib/types';
-import { MoreHorizontal, Trash2, Edit } from 'lucide-react';
+import { MoreHorizontal, Trash2, Edit, Loader2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -56,6 +57,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const announcementSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters."),
@@ -66,14 +68,26 @@ type AnnouncementFormValues = z.infer<typeof announcementSchema>;
 
 export default function AnnouncementsPage() {
     const { toast } = useToast();
-    const [announcements, setAnnouncements] = React.useState<Announcement[]>(initialAnnouncements);
+    const [announcements, setAnnouncements] = React.useState<Announcement[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
     const [isFormOpen, setIsFormOpen] = React.useState(false);
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
     const [editingAnnouncement, setEditingAnnouncement] = React.useState<Announcement | null>(null);
 
     const form = useForm<AnnouncementFormValues>({
         resolver: zodResolver(announcementSchema),
         defaultValues: { title: "", content: "" }
     });
+
+    React.useEffect(() => {
+        const unsubscribe = onSnapshot(collection(db, "announcements"), (snapshot) => {
+            const announcementsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Announcement[];
+            setAnnouncements(announcementsData);
+            setIsLoading(false);
+        });
+        
+        return () => unsubscribe();
+    }, []);
     
     const handleCreateNew = () => {
         setEditingAnnouncement(null);
@@ -87,33 +101,51 @@ export default function AnnouncementsPage() {
         setIsFormOpen(true);
     };
     
-    const handleDelete = (id: string) => {
-        setAnnouncements(prev => prev.filter(a => a.id !== id));
-        toast({
-            title: "Announcement Deleted",
-            description: "The announcement has been successfully removed.",
-        });
-    };
-
-    const onSubmit = (data: AnnouncementFormValues) => {
-        if (editingAnnouncement) {
-            setAnnouncements(prev => prev.map(a => a.id === editingAnnouncement.id ? { ...a, ...data } : a));
+    const handleDelete = async (id: string) => {
+        try {
+            await deleteDoc(doc(db, "announcements", id));
             toast({
-                title: "Announcement Updated",
-                description: "The announcement has been successfully updated.",
+                title: "Announcement Deleted",
+                description: "The announcement has been successfully removed.",
             });
-        } else {
-            const newAnnouncement: Announcement = {
-                id: (announcements.length + 1).toString(),
-                ...data,
-            };
-            setAnnouncements(prev => [...prev, newAnnouncement]);
+        } catch (error) {
+            console.error("Error deleting announcement: ", error);
             toast({
-                title: "Announcement Created",
-                description: "The new announcement has been successfully created.",
+                title: "Error",
+                description: "Failed to delete announcement. Please try again.",
+                variant: "destructive",
             });
         }
-        setIsFormOpen(false);
+    };
+
+    const onSubmit = async (data: AnnouncementFormValues) => {
+        setIsSubmitting(true);
+        try {
+            if (editingAnnouncement) {
+                const announcementRef = doc(db, "announcements", editingAnnouncement.id);
+                await updateDoc(announcementRef, data);
+                toast({
+                    title: "Announcement Updated",
+                    description: "The announcement has been successfully updated.",
+                });
+            } else {
+                await addDoc(collection(db, "announcements"), data);
+                toast({
+                    title: "Announcement Created",
+                    description: "The new announcement has been successfully created.",
+                });
+            }
+            setIsFormOpen(false);
+        } catch (error) {
+            console.error("Error saving announcement: ", error);
+            toast({
+                title: "Error",
+                description: "Failed to save announcement. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
   return (
@@ -143,47 +175,57 @@ export default function AnnouncementsPage() {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {announcements.map((announcement) => (
-                    <TableRow key={announcement.id}>
-                    <TableCell className="font-medium">{announcement.title}</TableCell>
-                    <TableCell className="hidden sm:table-cell text-muted-foreground truncate max-w-sm">{announcement.content}</TableCell>
-                    <TableCell className="text-right">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                                <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Toggle menu</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => handleEdit(announcement)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit
-                            </DropdownMenuItem>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
-                                      <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete the announcement.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDelete(announcement.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                    </TableCell>
-                    </TableRow>
-                ))}
+                {isLoading ? (
+                    Array.from({ length: 3 }).map((_, i) => (
+                        <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-full" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                        </TableRow>
+                    ))
+                ) : (
+                    announcements.map((announcement) => (
+                        <TableRow key={announcement.id}>
+                        <TableCell className="font-medium">{announcement.title}</TableCell>
+                        <TableCell className="hidden sm:table-cell text-muted-foreground truncate max-w-sm">{announcement.content}</TableCell>
+                        <TableCell className="text-right">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button aria-haspopup="true" size="icon" variant="ghost">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">Toggle menu</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuItem onClick={() => handleEdit(announcement)}>
+                                    <Edit className="mr-2 h-4 w-4" /> Edit
+                                </DropdownMenuItem>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                          <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                        </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This action cannot be undone. This will permanently delete the announcement.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDelete(announcement.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        </TableCell>
+                        </TableRow>
+                    ))
+                )}
                 </TableBody>
             </Table>
             </CardContent>
@@ -207,7 +249,7 @@ export default function AnnouncementsPage() {
                                     <FormItem>
                                     <FormLabel>Title</FormLabel>
                                     <FormControl>
-                                        <Input {...field} />
+                                        <Input {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -220,7 +262,7 @@ export default function AnnouncementsPage() {
                                     <FormItem>
                                     <FormLabel>Content</FormLabel>
                                     <FormControl>
-                                        <Textarea rows={5} {...field} />
+                                        <Textarea rows={5} {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -228,8 +270,9 @@ export default function AnnouncementsPage() {
                             />
                         </div>
                         <DialogFooter>
-                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)}>Cancel</Button>
-                            <Button type="submit">
+                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} disabled={isSubmitting}>Cancel</Button>
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {editingAnnouncement ? 'Save Changes' : 'Create Announcement'}
                             </Button>
                         </DialogFooter>
