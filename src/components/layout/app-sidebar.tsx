@@ -30,6 +30,9 @@ import {
   Megaphone,
   PartyPopper,
 } from 'lucide-react';
+import React from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -64,10 +67,23 @@ const aiRoutes = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const isActive = (href: string) => {
     return pathname === href;
   };
+  
+  if (!user) {
+    return null; // Or a loading spinner
+  }
+
 
   return (
     <>

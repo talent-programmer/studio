@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Link from 'next/link';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +31,19 @@ export default function SignupPage() {
     const { toast } = useToast();
     const router = useRouter();
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
+
+    React.useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+          if (user) {
+            router.push('/dashboard');
+          } else {
+            setIsCheckingAuth(false);
+          }
+        });
+    
+        return () => unsubscribe();
+      }, [router]);
 
     const form = useForm<SignupFormValues>({
         resolver: zodResolver(signupSchema),
@@ -61,6 +74,14 @@ export default function SignupPage() {
             setIsLoading(false);
         }
     }
+
+    if (isCheckingAuth) {
+        return (
+          <div className="flex min-h-screen items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+          </div>
+        )
+      }
 
     return (
         <Card className="w-full max-w-md">
