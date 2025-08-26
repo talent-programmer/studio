@@ -49,6 +49,7 @@ const adminRoutes = [
   { href: '/admin/subgroups', label: 'Subgroups', icon: UserSquare },
   { href: '/admin/events', label: 'Event Management', icon: PartyPopper },
   { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },
+  { href: '/admin/volunteer', label: 'Volunteer Management', icon: HandHeart },
   { href: '/admin/reports/offerings', label: 'Offering Reports', icon: BarChart2 },
   { href: '/admin/reports/attendance', label: 'Attendance Reports', icon: Users },
   { href: '/admin/attendance', label: 'Record Attendance', icon: Users },

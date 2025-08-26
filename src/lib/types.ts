@@ -8,6 +8,7 @@ export type ChurchEvent = {
   description: string;
   imageUrl?: string;
   category: 'Event' | 'Meeting' | 'Service' | 'Volunteer';
+  volunteersNeeded?: number;
 };
 
 export type Offering = {
