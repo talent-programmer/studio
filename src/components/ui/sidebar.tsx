@@ -41,7 +41,9 @@ export const Sidebar = ({ children, className }: { children: React.ReactNode, cl
             isMobileMenuOpen && "translate-x-0",
             className
         )}>
-            {children}
+           <div className="flex h-full flex-col">
+             {children}
+           </div>
         </aside>
     );
 };
@@ -65,7 +67,7 @@ export const SidebarTrigger = ({ className, ...props }: React.ComponentProps<typ
 SidebarTrigger.displayName = "SidebarTrigger";
 
 export const SidebarHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-4 border-b border-sidebar-border h-16 flex items-center", className)} {...props} />
+    <div ref={ref} className={cn("p-4 border-b border-sidebar-border h-16 flex items-center shrink-0", className)} {...props} />
 ));
 SidebarHeader.displayName = "SidebarHeader";
 

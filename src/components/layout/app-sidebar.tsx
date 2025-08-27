@@ -4,6 +4,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
+  Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarMenu,
@@ -92,7 +93,7 @@ export function AppSidebar() {
   const isAdmin = user.email && adminEmails.includes(user.email);
 
   return (
-    <>
+    <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Logo className="size-8 text-sidebar-primary" />
@@ -147,6 +148,6 @@ export function AppSidebar() {
           </>
         )}
       </SidebarContent>
-    </>
+    </Sidebar>
   );
 }

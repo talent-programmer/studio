@@ -42,52 +42,23 @@ export default function RootLayout({
   }, []);
 
   const isAuthPage = pathname.startsWith('/auth');
+  const isPublicPage = pathname.startsWith('/pricing') || pathname.startsWith('/terms') || pathname.startsWith('/privacy-policy');
 
-  if (loading) {
-    return (
-        <html lang="en" suppressHydrationWarning>
-            <body className={cn('font-body antialiased')}>
-                <div className="flex min-h-screen items-center justify-center">
-                    <Logo className="size-16 animate-spin text-primary" />
-                </div>
-            </body>
-        </html>
-    );
-  }
 
-  if (user && !isAuthPage) {
-    return (
-        <html lang="en" suppressHydrationWarning>
-             <head>
-                <title>Faith Unite</title>
-                <meta name="description" content="A unified platform for church management." />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-                <link
-                href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
-                rel="stylesheet"
-                />
-            </head>
-            <body className={cn('font-body antialiased')}>
-                <SidebarProvider>
-                    <div className="relative min-h-screen md:flex">
-                        <Sidebar>
-                            <AppSidebar />
-                        </Sidebar>
-                        <div className="flex-1 md:ml-64">
-                            <AppHeader />
-                            <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
-                                {children}
-                            </main>
-                            <AppFooter />
-                        </div>
-                    </div>
-                </SidebarProvider>
-                <Toaster />
-            </body>
-        </html>
-    )
-  }
+  const renderAppShell = (content: React.ReactNode) => (
+     <SidebarProvider>
+        <div className="relative min-h-screen md:flex">
+            <AppSidebar />
+            <div className="flex-1 md:ml-64">
+                <AppHeader />
+                <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
+                    {content}
+                </main>
+                <AppFooter />
+            </div>
+        </div>
+    </SidebarProvider>
+  )
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -102,7 +73,15 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased')}>
-        {children}
+        {loading ? (
+           <div className="flex min-h-screen items-center justify-center">
+             <Logo className="size-16 animate-spin text-primary" />
+           </div>
+        ) : user && !isAuthPage ? (
+            renderAppShell(children)
+        ) : (
+          children
+        )}
         <Toaster />
       </body>
     </html>
