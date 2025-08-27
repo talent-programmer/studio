@@ -33,6 +33,10 @@ export default function LoginPage() {
 
 
   React.useEffect(() => {
+    if (!auth) {
+      setIsCheckingAuth(false);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         router.push('/dashboard');
@@ -53,6 +57,14 @@ export default function LoginPage() {
   });
 
   async function onSubmit(data: LoginFormValues) {
+    if (!auth) {
+        toast({
+            title: 'Firebase Not Configured',
+            description: 'Please add your Firebase credentials to the .env file.',
+            variant: 'destructive',
+        });
+        return;
+    }
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);

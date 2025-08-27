@@ -34,11 +34,16 @@ export default function RootLayout({
   const pathname = usePathname();
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    if (auth) {
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        setLoading(false);
+      });
+      return () => unsubscribe();
+    } else {
+      // If firebase is not configured, stop loading and treat as logged out
       setLoading(false);
-    });
-    return () => unsubscribe();
+    }
   }, []);
 
   const isAuthPage = pathname.startsWith('/auth');
@@ -61,13 +66,14 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={cn('font-body antialiased', 
-        !isAuthPage && user ? 'flex' : ''
-      )}>
+      <body className={cn('font-body antialiased')}>
         {loading ? (
           renderLoading()
         ) : isAuthPage || !user ? (
-          children
+          <>
+            {children}
+            <Toaster />
+          </>
         ) : (
           <SidebarProvider>
             <Sidebar>
@@ -82,7 +88,7 @@ export default function RootLayout({
             </SidebarInset>
           </SidebarProvider>
         )}
-        <Toaster />
+        {!isAuthPage && user && <Toaster />}
       </body>
     </html>
   );

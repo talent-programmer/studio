@@ -73,10 +73,12 @@ export function AppSidebar() {
   const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
+    if (auth) {
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+      });
+      return () => unsubscribe();
+    }
   }, []);
 
   const isActive = (href: string) => {
@@ -84,7 +86,7 @@ export function AppSidebar() {
   };
   
   if (!user) {
-    return null; // Or a loading spinner
+    return null; // Don't render sidebar content if no user
   }
 
   const isAdmin = user.email && adminEmails.includes(user.email);

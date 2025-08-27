@@ -21,6 +21,10 @@ export default function AdminLayout({
   const router = useRouter();
 
   React.useEffect(() => {
+    if (!auth) {
+      router.push('/auth/login');
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         // No user logged in, redirect to login
