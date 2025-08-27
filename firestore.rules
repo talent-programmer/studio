@@ -1,0 +1,82 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if a user belongs to a specific church
+    function isUserOfChurch(churchId) {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId;
+    }
+    
+    // Helper function to check if the user is an admin of a specific church
+    function isAdminOfChurch(churchId) {
+      return isUserOfChurch(churchId) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Churches: Allow any authenticated user to create a new church, but not read/update/delete existing ones.
+    // This is needed for the signup flow.
+    match /churches/{churchId} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null;
+    }
+
+    // Users: Users can read their own profile, update their own profile (but not change critical fields like isAdmin),
+    // and admins can read all users within their church.
+    match /users/{userId} {
+      allow create: if request.auth.uid == userId; // Allow user creation during signup
+      allow read: if request.auth.uid == userId || isAdminOfChurch(resource.data.churchId);
+      allow update: if request.auth.uid == userId &&
+                      request.resource.data.isAdmin == resource.data.isAdmin &&
+                      request.resource.data.churchId == resource.data.churchId;
+      allow delete: if false; // Don't allow users to delete themselves
+    }
+    
+    // Generic rule for all other church-specific data collections
+    function churchDataAccess(churchId) {
+      return {
+        // A user can only access documents that belong to their church
+        allow read: if isUserOfChurch(churchId),
+        // Only an admin of that church can create, update, or delete documents
+        allow write: if isAdminOfChurch(churchId)
+      };
+    }
+
+    // Apply the generic rule to all data collections that have a churchId field
+    match /announcements/{docId} {
+      allow read: if isUserOfChurch(resource.data.churchId);
+      allow write: if isAdminOfChurch(request.resource.data.churchId);
+    }
+    
+    match /events/{docId} {
+      // Allow any user of the church to read events
+      allow read: if isUserOfChurch(resource.data.churchId);
+      // Allow users to sign up for volunteer events
+      allow update: if isUserOfChurch(resource.data.churchId) &&
+                     request.resource.data.volunteersSignedUp == resource.data.volunteersSignedUp + 1;
+      // Allow admins to create and fully manage events
+      allow create, delete: if isAdminOfChurch(request.resource.data.churchId);
+      allow update: if isAdminOfChurch(resource.data.churchId);
+    }
+
+    match /members/{docId} {
+        match churchDataAccess(resource.data.churchId) {}
+    }
+    
+    match /subgroups/{docId} {
+       match churchDataAccess(resource.data.churchId) {}
+    }
+
+    match /sundayschoolmaterials/{docId} {
+       match churchDataAccess(resource.data.churchId) {}
+    }
+
+    // Offerings are private to the user who made them or admins
+    match /offerings/{docId} {
+        allow read, write: if request.auth.uid == resource.data.uid || isAdminOfChurch(resource.data.churchId);
+    }
+
+  }
+}
