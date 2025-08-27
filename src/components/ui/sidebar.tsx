@@ -40,14 +40,14 @@ export const Sidebar = ({ children, className }: { children: React.ReactNode, cl
             {/* Mobile Overlay */}
             <div 
                 className={cn(
-                    "fixed inset-0 z-20 bg-black/50 md:hidden", 
+                    "fixed inset-0 z-40 bg-black/50 md:hidden", 
                     isMobileMenuOpen ? "block" : "hidden"
                 )}
                 onClick={() => setIsMobileMenuOpen(false)}
             />
             
             <aside className={cn(
-                "fixed top-0 left-0 z-30 h-full w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform -translate-x-full md:translate-x-0",
+                "fixed top-0 left-0 z-50 h-full w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform -translate-x-full md:translate-x-0",
                 isMobileMenuOpen && "translate-x-0",
                 className
             )}>

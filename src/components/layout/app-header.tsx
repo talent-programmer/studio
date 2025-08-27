@@ -55,7 +55,7 @@ export function AppHeader() {
     const { setIsMobileMenuOpen } = useSidebar();
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">
       <div className="md:hidden">
         <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(true)}>
             <Menu className="size-5" />
