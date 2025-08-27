@@ -2,7 +2,7 @@
 "use client"
 
 import * as React from "react"
-import { PanelLeft } from "lucide-react"
+import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -33,23 +33,40 @@ export const SidebarProvider = ({ children }: { children: React.ReactNode }) => 
 };
 
 export const Sidebar = ({ children, className }: { children: React.ReactNode, className?: string }) => {
-    const { isMobileMenuOpen } = useSidebar();
+    const { isMobileMenuOpen, setIsMobileMenuOpen } = useSidebar();
     
     return (
-        <aside className={cn(
-            "fixed top-0 left-0 z-20 h-full w-64 -translate-x-full transition-transform md:translate-x-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border",
-            isMobileMenuOpen && "translate-x-0",
-            className
-        )}>
-           <div className="flex h-full flex-col">
-             {children}
-           </div>
-        </aside>
+        <>
+            {/* Mobile Overlay */}
+            <div 
+                className={cn(
+                    "fixed inset-0 z-20 bg-black/50 md:hidden", 
+                    isMobileMenuOpen ? "block" : "hidden"
+                )}
+                onClick={() => setIsMobileMenuOpen(false)}
+            />
+            
+            <aside className={cn(
+                "fixed top-0 left-0 z-30 h-full w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform -translate-x-full md:translate-x-0",
+                isMobileMenuOpen && "translate-x-0",
+                className
+            )}>
+                <div className="flex h-full flex-col">
+                    <div className="md:hidden absolute top-2 right-2">
+                         <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)}>
+                            <X className="h-5 w-5" />
+                            <span className="sr-only">Close Menu</span>
+                        </Button>
+                    </div>
+                    {children}
+                </div>
+            </aside>
+        </>
     );
 };
 Sidebar.displayName = "Sidebar";
 
-export const SidebarTrigger = ({ className, ...props }: React.ComponentProps<typeof Button>) => {
+export const SidebarTrigger = ({ className, children, ...props }: React.ComponentProps<typeof Button>) => {
     const { setIsMobileMenuOpen } = useSidebar();
     return (
         <Button 
@@ -59,8 +76,7 @@ export const SidebarTrigger = ({ className, ...props }: React.ComponentProps<typ
             onClick={() => setIsMobileMenuOpen(true)}
             {...props}
         >
-            <PanelLeft className="h-5 w-5" />
-            <span className="sr-only">Toggle Menu</span>
+            {children}
         </Button>
     )
 }
@@ -106,7 +122,7 @@ SidebarMenuButton.displayName = "SidebarMenuButton";
 
 
 export const SidebarSeparator = React.forwardRef<
-  HTMLDivElement,
+  HTMLHRElement,
   React.HTMLAttributes<HTMLHRElement>
 >(({ className, ...props }, ref) => (
   <hr ref={ref} className={cn("my-2 border-sidebar-border", className)} {...props} />
