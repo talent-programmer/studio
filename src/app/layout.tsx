@@ -24,7 +24,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {user && !isAuthPage ? (
+      {"user" && !isAuthPage ? (
           <SidebarProvider>
               <div className="relative min-h-screen">
                   <AppSidebar />
