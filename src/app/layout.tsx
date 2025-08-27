@@ -42,6 +42,8 @@ export default function RootLayout({
   }, []);
 
   const isAuthPage = pathname.startsWith('/auth');
+  const isPricingPage = pathname.startsWith('/pricing');
+
 
   const renderAppShell = (content: React.ReactNode) => (
      <SidebarProvider>
@@ -75,7 +77,7 @@ export default function RootLayout({
            <div className="flex min-h-screen items-center justify-center">
              <Logo className="size-16 animate-spin text-primary" />
            </div>
-        ) : user && !isAuthPage ? (
+        ) : user && !isAuthPage && !isPricingPage ? (
             renderAppShell(children)
         ) : (
           children

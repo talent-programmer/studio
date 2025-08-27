@@ -34,6 +34,7 @@ import {
 import React from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { useSidebar } from '../ui/sidebar';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -72,6 +73,8 @@ const adminEmails = ['admin@example.com'];
 export function AppSidebar() {
   const pathname = usePathname();
   const [user, setUser] = React.useState<User | null>(null);
+  const { setIsMobileMenuOpen } = useSidebar();
+
 
   React.useEffect(() => {
     if (auth) {
@@ -81,6 +84,10 @@ export function AppSidebar() {
       return () => unsubscribe();
     }
   }, []);
+  
+  React.useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname, setIsMobileMenuOpen])
 
   const isActive = (href: string) => {
     return pathname === href;
