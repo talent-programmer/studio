@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Link from 'next/link';
 import { createUserWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
+import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,13 +15,14 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 
 const signupSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters."),
+    churchName: z.string().min(3, "Church name must be at least 3 characters."),
     email: z.string().email('Please enter a valid email address.'),
     password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
@@ -53,13 +55,14 @@ export default function SignupPage() {
         resolver: zodResolver(signupSchema),
         defaultValues: {
             name: '',
+            churchName: '',
             email: '',
             password: '',
         },
     });
 
     async function onSubmit(data: SignupFormValues) {
-        if (!auth) {
+        if (!auth || !db) {
             toast({
                 title: 'Firebase Not Configured',
                 description: 'Please add your Firebase credentials to the .env file.',
@@ -69,7 +72,26 @@ export default function SignupPage() {
         }
         setIsLoading(true);
         try {
-            await createUserWithEmailAndPassword(auth, data.email, data.password);
+            // 1. Create a new church document
+            const churchRef = await addDoc(collection(db, "churches"), {
+                name: data.churchName
+            });
+            const churchId = churchRef.id;
+
+            // 2. Create the user in Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+            const user = userCredential.user;
+
+            // 3. Create the user profile in Firestore
+            await setDoc(doc(db, "users", user.uid), {
+                uid: user.uid,
+                email: user.email,
+                displayName: data.name,
+                churchId: churchId,
+                churchName: data.churchName,
+                isAdmin: true, // The first user to sign up is the admin
+            });
+
             toast({
                 title: 'Account Created',
                 description: 'You have been successfully registered. Redirecting to dashboard...',
@@ -115,6 +137,19 @@ export default function SignupPage() {
                                     <FormLabel>Full Name</FormLabel>
                                     <FormControl>
                                         <Input placeholder="John Doe" {...field} disabled={isLoading} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="churchName"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Church Name</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., Faith Community Church" {...field} disabled={isLoading} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

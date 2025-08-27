@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,20 +18,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
 
 export function UserNav() {
   const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = React.useState<User | null>(null);
-
-  React.useEffect(() => {
-    if (auth) {
-      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        setUser(currentUser);
-      });
-      return () => unsubscribe();
-    }
-  }, []);
+  const { user, firebaseUser } = useAuth();
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -57,8 +49,8 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt="@user" />
-            <AvatarFallback>{user?.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+            <AvatarImage src={firebaseUser?.photoURL || "https://placehold.co/100x100.png"} alt="@user" />
+            <AvatarFallback>{user?.displayName?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

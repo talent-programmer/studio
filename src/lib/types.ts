@@ -1,6 +1,22 @@
 
+
+export type Church = {
+  id: string;
+  name: string;
+};
+
+export type AppUser = {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  churchId: string;
+  churchName: string;
+  isAdmin: boolean;
+};
+
 export type ChurchEvent = {
   id: string;
+  churchId: string;
   title: string;
   date: string;
   time: string;
@@ -13,6 +29,7 @@ export type ChurchEvent = {
 
 export type Offering = {
   id: string;
+  churchId: string;
   name: string;
   email: string;
   amount: number;
@@ -21,7 +38,8 @@ export type Offering = {
 };
 
 export type AttendanceRecord = {
-  id: string;
+  id:string;
+  churchId: string;
   date: string;
   serviceType: 'Sunday Service' | 'Midweek Service' | 'Special Service';
   men: number;
@@ -32,6 +50,7 @@ export type AttendanceRecord = {
 
 export type Member = {
   id:string;
+  churchId: string;
   name: string;
   email: string;
   address: string;
@@ -43,6 +62,7 @@ export type Member = {
 
 export type Sermon = {
   id: string;
+  churchId: string;
   title: string;
   speaker: string;
   date: string;
@@ -53,6 +73,7 @@ export type Sermon = {
 
 export type Subgroup = {
     id: string;
+    churchId: string;
     name: string;
     description: string;
     leaderName: string;
@@ -73,6 +94,7 @@ export type GivingSettings = {
 
 export type SundaySchoolMaterial = {
     id: string;
+    churchId: string;
     teacher: string;
     date: string;
     content: string;
@@ -81,6 +103,7 @@ export type SundaySchoolMaterial = {
 
 export type Announcement = {
   id: string;
+  churchId: string;
   title: string;
   content: string;
 };

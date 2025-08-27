@@ -5,7 +5,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, where } from "firebase/firestore";
 
 import { db } from '@/lib/firebase';
 import { PageHeader } from '@/components/page-header';
@@ -58,6 +58,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/use-auth';
 
 const announcementSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters."),
@@ -68,6 +69,7 @@ type AnnouncementFormValues = z.infer<typeof announcementSchema>;
 
 export default function AnnouncementsPage() {
     const { toast } = useToast();
+    const { user } = useAuth();
     const [announcements, setAnnouncements] = React.useState<Announcement[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [isFormOpen, setIsFormOpen] = React.useState(false);
@@ -80,14 +82,22 @@ export default function AnnouncementsPage() {
     });
 
     React.useEffect(() => {
-        const unsubscribe = onSnapshot(collection(db, "announcements"), (snapshot) => {
+        if (!db || !user?.churchId) {
+            setIsLoading(false);
+            return;
+        };
+
+        const announcementsRef = collection(db, "announcements");
+        const q = query(announcementsRef, where("churchId", "==", user.churchId));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
             const announcementsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Announcement[];
             setAnnouncements(announcementsData);
             setIsLoading(false);
         });
         
         return () => unsubscribe();
-    }, []);
+    }, [user]);
     
     const handleCreateNew = () => {
         setEditingAnnouncement(null);
@@ -102,6 +112,7 @@ export default function AnnouncementsPage() {
     };
     
     const handleDelete = async (id: string) => {
+        if (!db) return;
         try {
             await deleteDoc(doc(db, "announcements", id));
             toast({
@@ -119,6 +130,7 @@ export default function AnnouncementsPage() {
     };
 
     const onSubmit = async (data: AnnouncementFormValues) => {
+        if (!db || !user?.churchId) return;
         setIsSubmitting(true);
         try {
             if (editingAnnouncement) {
@@ -129,7 +141,10 @@ export default function AnnouncementsPage() {
                     description: "The announcement has been successfully updated.",
                 });
             } else {
-                await addDoc(collection(db, "announcements"), data);
+                await addDoc(collection(db, "announcements"), {
+                    ...data,
+                    churchId: user.churchId,
+                });
                 toast({
                     title: "Announcement Created",
                     description: "The new announcement has been successfully created.",

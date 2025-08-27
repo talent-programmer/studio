@@ -33,8 +33,7 @@ import {
   PartyPopper,
 } from 'lucide-react';
 import React from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { useAuth } from '@/hooks/use-auth';
 import { useSidebar } from '@/components/ui/sidebar';
 
 const memberRoutes = [
@@ -68,24 +67,13 @@ const aiRoutes = [
   { href: '/admin/teaching-material', label: 'Teaching Material AI', icon: BookOpen },
 ];
 
-// To add an admin, simply add their email to this list.
-const adminEmails = ['admin@example.com'];
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const [user, setUser] = React.useState<User | null>(null);
+  const { user } = useAuth();
   const { setIsOpen } = useSidebar();
 
 
-  React.useEffect(() => {
-    if (auth) {
-      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        setUser(currentUser);
-      });
-      return () => unsubscribe();
-    }
-  }, []);
-  
   React.useEffect(() => {
     setIsOpen(false);
   }, [pathname, setIsOpen])
@@ -94,7 +82,7 @@ export function AppSidebar() {
     return pathname === href;
   };
   
-  const isAdmin = user?.email && adminEmails.includes(user.email);
+  const isAdmin = user?.isAdmin;
 
   return (
     <>
@@ -102,7 +90,7 @@ export function AppSidebar() {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Logo className="size-8 text-sidebar-primary" />
-            <span className="text-lg font-semibold">Faith Unite</span>
+            <span className="text-lg font-semibold">{user?.churchName || 'Faith Unite'}</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
