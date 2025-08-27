@@ -31,6 +31,7 @@ import {
   Sparkles,
   Megaphone,
   PartyPopper,
+  ShieldCheck,
 } from 'lucide-react';
 import React from 'react';
 import { useAuth } from '@/hooks/use-auth';
@@ -67,6 +68,10 @@ const aiRoutes = [
   { href: '/admin/teaching-material', label: 'Teaching Material AI', icon: BookOpen },
 ];
 
+const superAdminRoutes = [
+    { href: '/superadmin', label: 'Super Admin', icon: ShieldCheck },
+]
+
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -83,6 +88,7 @@ export function AppSidebar() {
   };
   
   const isAdmin = user?.isAdmin;
+  const isSuperAdmin = user?.isSuperAdmin;
 
   return (
     <>
@@ -140,6 +146,26 @@ export function AppSidebar() {
               </SidebarMenu>
             </>
           )}
+
+          {isSuperAdmin && (
+             <>
+              <SidebarSeparator />
+                <div className="px-2 text-sm font-medium text-sidebar-foreground/70">Platform</div>
+                 <SidebarMenu>
+                  {superAdminRoutes.map((route) => (
+                      <SidebarMenuItem key={route.href}>
+                          <Link href={route.href} passHref>
+                              <SidebarMenuButton isActive={isActive(route.href)}>
+                                  <route.icon className="size-4" />
+                                  <span>{route.label}</span>
+                              </SidebarMenuButton>
+                          </Link>
+                      </SidebarMenuItem>
+                  ))}
+              </SidebarMenu>
+             </>
+          )}
+
         </SidebarContent>
       </Sidebar>
       <SidebarOverlay />

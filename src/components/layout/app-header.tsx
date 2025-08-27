@@ -31,6 +31,7 @@ const pathToTitle: { [key: string]: string | ((pathname: string) => string) } = 
     '/admin/settings': 'Application Settings',
     '/admin/pricing': 'Subscription',
     '/admin/sundayschool': 'Sunday School Editor',
+    '/superadmin': 'Super Admin Dashboard',
     '/terms': 'Terms of Use',
     '/privacy-policy': 'Privacy Policy',
 };

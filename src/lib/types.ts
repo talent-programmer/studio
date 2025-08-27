@@ -12,6 +12,7 @@ export type AppUser = {
   churchId: string;
   churchName: string;
   isAdmin: boolean;
+  isSuperAdmin?: boolean;
   subgroup?: string;
 };
 
