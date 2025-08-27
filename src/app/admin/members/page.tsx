@@ -5,7 +5,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
 
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { subgroups as initialSubgroups } from '@/lib/data';
 import type { Member, Subgroup } from '@/lib/types';
 import { MoreHorizontal, Trash2, Edit, UserPlus, Loader2 } from 'lucide-react';
 import {
@@ -61,6 +60,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/use-auth';
 
 const memberSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters."),
@@ -77,8 +77,9 @@ type MemberFormValues = z.infer<typeof memberSchema>;
 
 export default function MembersPage() {
     const { toast } = useToast();
+    const { user } = useAuth();
     const [members, setMembers] = React.useState<Member[]>([]);
-    const [subgroups, setSubgroups] = React.useState<Subgroup[]>(initialSubgroups) // Assuming subgroups are still static for now
+    const [subgroups, setSubgroups] = React.useState<Subgroup[]>([])
     const [isLoading, setIsLoading] = React.useState(true);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
     const [isFormOpen, setIsFormOpen] = React.useState(false);
@@ -89,14 +90,27 @@ export default function MembersPage() {
     });
 
     React.useEffect(() => {
-        const unsubscribe = onSnapshot(collection(db, "members"), (snapshot) => {
+        if (!user?.churchId) return;
+
+        const membersQuery = query(collection(db, "members"), where("churchId", "==", user.churchId));
+        const subgroupsQuery = query(collection(db, "subgroups"), where("churchId", "==", user.churchId));
+
+        const unsubscribeMembers = onSnapshot(membersQuery, (snapshot) => {
             const membersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Member[];
             setMembers(membersData);
             setIsLoading(false);
         });
+
+        const unsubscribeSubgroups = onSnapshot(subgroupsQuery, (snapshot) => {
+            const subgroupsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Subgroup[];
+            setSubgroups(subgroupsData);
+        });
         
-        return () => unsubscribe();
-    }, []);
+        return () => {
+            unsubscribeMembers();
+            unsubscribeSubgroups();
+        };
+    }, [user?.churchId]);
     
     const handleCreateNew = () => {
         setEditingMember(null);
@@ -128,6 +142,7 @@ export default function MembersPage() {
     };
 
     const onSubmit = async (data: MemberFormValues) => {
+        if (!user?.churchId) return;
         setIsSubmitting(true);
         try {
             if (editingMember) {
@@ -138,7 +153,10 @@ export default function MembersPage() {
                     description: "The member's information has been successfully updated.",
                 });
             } else {
-                await addDoc(collection(db, "members"), data);
+                await addDoc(collection(db, "members"), {
+                    ...data,
+                    churchId: user.churchId
+                });
                 toast({
                     title: "Member Added",
                     description: "The new member has been successfully added to the directory.",

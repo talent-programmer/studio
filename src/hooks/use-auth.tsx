@@ -7,7 +7,6 @@ import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import type { AppUser } from '@/lib/types';
 import { Logo } from '@/components/icons/logo';
-import { cn } from '@/lib/utils';
 
 interface AuthContextType {
   user: AppUser | null;

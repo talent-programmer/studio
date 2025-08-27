@@ -5,7 +5,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, where } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, where } from "firebase/firestore";
 
 import { db } from '@/lib/firebase';
 import { PageHeader } from '@/components/page-header';
@@ -94,10 +94,18 @@ export default function AnnouncementsPage() {
             const announcementsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Announcement[];
             setAnnouncements(announcementsData);
             setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching announcements: ", error);
+            toast({
+                title: "Error",
+                description: "Failed to fetch announcements.",
+                variant: "destructive",
+            });
+            setIsLoading(false);
         });
         
         return () => unsubscribe();
-    }, [user]);
+    }, [user, toast]);
     
     const handleCreateNew = () => {
         setEditingAnnouncement(null);
