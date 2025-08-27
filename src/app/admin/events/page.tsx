@@ -24,9 +24,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { events as initialEvents } from '@/lib/data';
 import type { ChurchEvent } from '@/lib/types';
-import { MoreHorizontal, Trash2, Edit, Calendar as CalendarIcon } from 'lucide-react';
+import { MoreHorizontal, Trash2, Edit, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -61,6 +60,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { useAuth } from '@/hooks/use-auth';
+import { collection, query, where, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const eventSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters."),
@@ -69,24 +72,51 @@ const eventSchema = z.object({
     time: z.string().min(1, "Time is required."),
     location: z.string().min(3, "Location is required."),
     imageUrl: z.string().url("Please enter a valid image URL.").optional().or(z.literal('')),
+    category: z.enum(['Event', 'Meeting', 'Service', 'Volunteer']),
+    volunteersNeeded: z.coerce.number().optional(),
 });
 
 type EventFormValues = z.infer<typeof eventSchema>;
 
 export default function EventsPage() {
     const { toast } = useToast();
-    const [events, setEvents] = React.useState<ChurchEvent[]>(initialEvents);
+    const { user } = useAuth();
+    const [events, setEvents] = React.useState<ChurchEvent[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
     const [isFormOpen, setIsFormOpen] = React.useState(false);
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
     const [editingEvent, setEditingEvent] = React.useState<ChurchEvent | null>(null);
 
     const form = useForm<EventFormValues>({
         resolver: zodResolver(eventSchema),
-        defaultValues: { title: "", description: "", time: "", location: "", imageUrl: "" }
+        defaultValues: { title: "", description: "", time: "", location: "", imageUrl: "", category: 'Event' }
     });
+
+    React.useEffect(() => {
+        if (!user?.churchId || !db) {
+            setIsLoading(false);
+            return;
+        };
+
+        const eventsRef = collection(db, "events");
+        const q = query(eventsRef, where("churchId", "==", user.churchId));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as ChurchEvent[];
+            setEvents(eventsData);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching events: ", error);
+            toast({ title: "Error", description: "Failed to fetch events.", variant: "destructive" });
+            setIsLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [user, toast]);
     
     const handleCreateNew = () => {
         setEditingEvent(null);
-        form.reset({ title: "", description: "", date: new Date(), time: "", location: "", imageUrl: "" });
+        form.reset({ title: "", description: "", date: new Date(), time: "", location: "", imageUrl: "", category: 'Event', volunteersNeeded: 0 });
         setIsFormOpen(true);
     };
     
@@ -99,38 +129,45 @@ export default function EventsPage() {
         setIsFormOpen(true);
     };
     
-    const handleDelete = (id: string) => {
-        setEvents(prev => prev.filter(a => a.id !== id));
-        toast({
-            title: "Event Deleted",
-            description: "The event has been successfully removed.",
-        });
+    const handleDelete = async (id: string) => {
+        if (!db) return;
+        try {
+            await deleteDoc(doc(db, "events", id));
+            toast({ title: "Event Deleted", description: "The event has been successfully removed." });
+        } catch (error) {
+            console.error("Error deleting event:", error);
+            toast({ title: "Error", description: "Failed to delete event.", variant: "destructive"});
+        }
     };
 
-    const onSubmit = (data: EventFormValues) => {
-        const formattedData = {
+    const onSubmit = async (data: EventFormValues) => {
+        if (!user?.churchId || !db) return;
+        setIsSubmitting(true);
+
+        const eventData: Omit<ChurchEvent, 'id'> = {
             ...data,
-            date: format(data.date, 'yyyy-MM-dd')
+            churchId: user.churchId,
+            date: format(data.date, 'yyyy-MM-dd'),
+            volunteersSignedUp: editingEvent?.volunteersSignedUp || 0,
+            signedUpUids: editingEvent?.signedUpUids || [],
         };
-        if (editingEvent) {
-            setEvents(prev => prev.map(a => a.id === editingEvent.id ? { ...a, ...formattedData } : a));
-            toast({
-                title: "Event Updated",
-                description: "The event has been successfully updated.",
-            });
-        } else {
-            const newEvent: ChurchEvent = {
-                id: `ev${events.length + 1}`,
-                ...formattedData,
-                category: 'Event' // default category
-            };
-            setEvents(prev => [...prev, newEvent]);
-            toast({
-                title: "Event Created",
-                description: "The new event has been successfully created.",
-            });
+        
+        try {
+            if (editingEvent) {
+                const eventRef = doc(db, "events", editingEvent.id);
+                await updateDoc(eventRef, eventData);
+                toast({ title: "Event Updated", description: "The event has been successfully updated." });
+            } else {
+                await addDoc(collection(db, "events"), eventData);
+                toast({ title: "Event Created", description: "The new event has been successfully created." });
+            }
+            setIsFormOpen(false);
+        } catch (error) {
+            console.error("Error saving event:", error);
+            toast({ title: "Error", description: "Failed to save event.", variant: "destructive"});
+        } finally {
+            setIsSubmitting(false);
         }
-        setIsFormOpen(false);
     };
 
   return (
@@ -161,48 +198,59 @@ export default function EventsPage() {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {events.map((event) => (
-                    <TableRow key={event.id}>
-                    <TableCell className="font-medium">{event.title}</TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{format(new Date(event.date), 'PPP')} at {event.time}</TableCell>
-                    <TableCell className="hidden sm:table-cell text-muted-foreground">{event.location}</TableCell>
-                    <TableCell className="text-right">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                                <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Toggle menu</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => handleEdit(event)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit
-                            </DropdownMenuItem>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
-                                      <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete the event.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                    </TableCell>
-                    </TableRow>
-                ))}
+                {isLoading ? (
+                     Array.from({ length: 3 }).map((_, i) => (
+                        <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                            <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-48" /></TableCell>
+                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                        </TableRow>
+                    ))
+                ) : (
+                    events.map((event) => (
+                        <TableRow key={event.id}>
+                        <TableCell className="font-medium">{event.title}</TableCell>
+                        <TableCell className="hidden md:table-cell text-muted-foreground">{format(new Date(event.date), 'PPP')} at {event.time}</TableCell>
+                        <TableCell className="hidden sm:table-cell text-muted-foreground">{event.location}</TableCell>
+                        <TableCell className="text-right">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button aria-haspopup="true" size="icon" variant="ghost">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">Toggle menu</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuItem onClick={() => handleEdit(event)}>
+                                    <Edit className="mr-2 h-4 w-4" /> Edit
+                                </DropdownMenuItem>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                        </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This action cannot be undone. This will permanently delete the event.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        </TableCell>
+                        </TableRow>
+                    ))
+                )}
                 </TableBody>
             </Table>
             </CardContent>
@@ -226,7 +274,7 @@ export default function EventsPage() {
                                     <FormItem>
                                     <FormLabel>Title</FormLabel>
                                     <FormControl>
-                                        <Input {...field} />
+                                        <Input {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -239,7 +287,7 @@ export default function EventsPage() {
                                     <FormItem>
                                     <FormLabel>Description</FormLabel>
                                     <FormControl>
-                                        <Textarea rows={4} {...field} />
+                                        <Textarea rows={4} {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -261,6 +309,7 @@ export default function EventsPage() {
                                                     "w-full pl-3 text-left font-normal",
                                                     !field.value && "text-muted-foreground"
                                                 )}
+                                                disabled={isSubmitting}
                                                 >
                                                 {field.value ? (
                                                     format(field.value, "PPP")
@@ -291,7 +340,7 @@ export default function EventsPage() {
                                         <FormItem>
                                         <FormLabel>Time</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="e.g., 7:00 PM" {...field} />
+                                            <Input placeholder="e.g., 7:00 PM" {...field} disabled={isSubmitting} />
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
@@ -305,7 +354,7 @@ export default function EventsPage() {
                                     <FormItem>
                                     <FormLabel>Location</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g., Main Sanctuary" {...field} />
+                                        <Input placeholder="e.g., Main Sanctuary" {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -316,9 +365,9 @@ export default function EventsPage() {
                                 name="imageUrl"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Image URL</FormLabel>
+                                    <FormLabel>Image URL (Optional)</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="https://placehold.co/600x400.png" {...field} />
+                                        <Input placeholder="https://placehold.co/600x400.png" {...field} disabled={isSubmitting} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -327,8 +376,9 @@ export default function EventsPage() {
 
                         </div>
                         <DialogFooter>
-                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)}>Cancel</Button>
-                            <Button type="submit">
+                            <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} disabled={isSubmitting}>Cancel</Button>
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {editingEvent ? 'Save Changes' : 'Create Event'}
                             </Button>
                         </DialogFooter>
@@ -339,3 +389,5 @@ export default function EventsPage() {
     </div>
   );
 }
+
+    

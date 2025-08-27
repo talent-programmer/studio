@@ -4,14 +4,45 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { sundaySchoolData } from '@/lib/data';
 import type { SundaySchoolMaterial } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { format } from 'date-fns';
 import { BookOpenCheck } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { collection, query, where, onSnapshot, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SundaySchoolPage() {
-    const publishedMaterials = sundaySchoolData.filter(material => material.status === 'published');
+    const { user } = useAuth();
+    const [materials, setMaterials] = React.useState<SundaySchoolMaterial[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
+    
+    React.useEffect(() => {
+        if (!user?.churchId || !db) {
+            setIsLoading(false);
+            return;
+        }
+
+        const materialsRef = collection(db, "sundayschoolmaterials");
+        const q = query(
+            materialsRef, 
+            where("churchId", "==", user.churchId), 
+            where("status", "==", "published"), 
+            orderBy("date", "desc")
+        );
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const materialsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as SundaySchoolMaterial[];
+            setMaterials(materialsData);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching sunday school materials:", error);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [user]);
 
   return (
     <div>
@@ -28,9 +59,15 @@ export default function SundaySchoolPage() {
             <CardDescription>Click on a lesson to view the content.</CardDescription>
         </CardHeader>
         <CardContent>
-            {publishedMaterials.length > 0 ? (
+            {isLoading ? (
+                <div className="space-y-2">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            ) : materials.length > 0 ? (
                  <Accordion type="single" collapsible className="w-full">
-                    {publishedMaterials.map(material => (
+                    {materials.map(material => (
                         <AccordionItem key={material.id} value={material.id}>
                             <AccordionTrigger>
                                 <div className="flex flex-col items-start">
@@ -54,3 +91,5 @@ export default function SundaySchoolPage() {
     </div>
   );
 }
+
+    

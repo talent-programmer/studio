@@ -20,36 +20,83 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { volunteerOpportunities as initialVolunteerOpportunities } from '@/lib/data';
 import type { ChurchEvent } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
+import { collection, query, where, onSnapshot, doc, updateDoc, increment, arrayUnion } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function VolunteerPage() {
   const { toast } = useToast();
-  // In a real app, volunteersSignedUp would be managed dynamically
-  const [opportunities, setOpportunities] = React.useState(initialVolunteerOpportunities.map(o => ({...o, volunteersSignedUp: Math.floor(Math.random() * (o.volunteersNeeded || 5)), volunteersNeeded: o.volunteersNeeded || 5 })));
+  const { user } = useAuth();
+  const [opportunities, setOpportunities] = React.useState<ChurchEvent[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
 
-  const handleSignUp = (opportunityId: string) => {
-    let opportunityTitle = '';
+  React.useEffect(() => {
+    if (!user?.churchId || !db) {
+      setIsLoading(false);
+      return;
+    }
+
+    const oppsRef = collection(db, 'events');
+    const q = query(oppsRef, where("churchId", "==", user.churchId), where("category", "==", "Volunteer"));
     
-    setOpportunities(currentOpportunities =>
-      currentOpportunities.map(opp => {
-        if (opp.id === opportunityId && opp.volunteersSignedUp! < opp.volunteersNeeded!) {
-          opportunityTitle = opp.title;
-          return { ...opp, volunteersSignedUp: opp.volunteersSignedUp! + 1 };
-        }
-        return opp;
-      })
-    );
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const oppsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as ChurchEvent[];
+        setOpportunities(oppsData);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching volunteer opportunities:", error);
+        setIsLoading(false);
+    });
 
-    if (opportunityTitle) {
-      toast({
-        title: 'Successfully Signed Up!',
-        description: `Thank you for volunteering for "${opportunityTitle}".`,
-      });
+    return () => unsubscribe();
+  }, [user]);
+
+  const handleSignUp = async (opportunity: ChurchEvent) => {
+    if (!user || !db) return;
+
+    if (opportunity.volunteersSignedUp! >= opportunity.volunteersNeeded!) {
+        toast({ title: 'This role is already full.', variant: 'destructive'});
+        return;
+    }
+    
+    // Check if user is already signed up
+    if (opportunity.signedUpUids?.includes(user.uid)) {
+        toast({ title: 'You are already signed up for this role.', variant: 'destructive'});
+        return;
+    }
+
+    try {
+        const oppRef = doc(db, 'events', opportunity.id);
+        await updateDoc(oppRef, {
+            volunteersSignedUp: increment(1),
+            signedUpUids: arrayUnion(user.uid)
+        });
+      
+        toast({
+            title: 'Successfully Signed Up!',
+            description: `Thank you for volunteering for "${opportunity.title}".`,
+        });
+
+    } catch (error) {
+        console.error("Error signing up for volunteer role:", error);
+        toast({
+            title: 'Sign Up Failed',
+            description: 'There was an error signing you up. Please try again.',
+            variant: 'destructive',
+        });
     }
   };
+
+  const getMyCommitments = () => {
+      if (!user) return [];
+      return opportunities.filter(opp => opp.signedUpUids?.includes(user.uid));
+  }
+
+  const myCommitments = getMyCommitments();
 
   return (
     <div>
@@ -77,37 +124,48 @@ export default function VolunteerPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {opportunities.map((opp) => (
-                    <TableRow key={opp.id}>
-                      <TableCell>
-                        <div className="font-medium">{opp.title}</div>
-                        <div className="text-sm text-muted-foreground hidden md:inline">
-                          {opp.description}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>{opp.date}</div>
-                        <div className="text-sm text-muted-foreground">{opp.time}</div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col gap-2">
-                          <Progress value={(opp.volunteersSignedUp! / opp.volunteersNeeded!) * 100} />
-                          <span className="text-xs text-muted-foreground text-center">
-                            {opp.volunteersSignedUp} of {opp.volunteersNeeded}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          size="sm"
-                          disabled={opp.volunteersSignedUp! >= opp.volunteersNeeded!}
-                          onClick={() => handleSignUp(opp.id)}
-                        >
-                          Sign Up
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {isLoading ? (
+                    Array.from({ length: 3 }).map((_, i) => (
+                        <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                        </TableRow>
+                    ))
+                  ) : (
+                    opportunities.map((opp) => (
+                        <TableRow key={opp.id}>
+                        <TableCell>
+                            <div className="font-medium">{opp.title}</div>
+                            <div className="text-sm text-muted-foreground hidden md:inline">
+                            {opp.description}
+                            </div>
+                        </TableCell>
+                        <TableCell>
+                            <div>{opp.date}</div>
+                            <div className="text-sm text-muted-foreground">{opp.time}</div>
+                        </TableCell>
+                        <TableCell>
+                            <div className="flex flex-col gap-2">
+                            <Progress value={((opp.volunteersSignedUp || 0) / (opp.volunteersNeeded || 1)) * 100} />
+                            <span className="text-xs text-muted-foreground text-center">
+                                {opp.volunteersSignedUp || 0} of {opp.volunteersNeeded || 1}
+                            </span>
+                            </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                            <Button
+                            size="sm"
+                            disabled={(opp.volunteersSignedUp || 0) >= (opp.volunteersNeeded || 1) || opp.signedUpUids?.includes(user?.uid || '')}
+                            onClick={() => handleSignUp(opp)}
+                            >
+                            {opp.signedUpUids?.includes(user?.uid || '') ? 'Signed Up' : 'Sign Up'}
+                            </Button>
+                        </TableCell>
+                        </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -122,26 +180,23 @@ export default function VolunteerPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-4">
-                <li className="flex items-center justify-between">
-                  <div>
-                    <div className="font-medium">Youth Group Helper</div>
-                    <div className="text-sm text-muted-foreground">
-                      2024-07-31 at 7:00 PM
-                    </div>
-                  </div>
-                  <Badge variant="outline">Confirmed</Badge>
-                </li>
-                 <li className="flex items-center justify-between">
-                  <div>
-                    <div className="font-medium">Sunday School Teacher</div>
-                    <div className="text-sm text-muted-foreground">
-                      Weekly at 10:00 AM
-                    </div>
-                  </div>
-                  <Badge variant="outline">Confirmed</Badge>
-                </li>
-              </ul>
+              {myCommitments.length > 0 ? (
+                <ul className="space-y-4">
+                  {myCommitments.map(commitment => (
+                      <li key={commitment.id} className="flex items-center justify-between">
+                        <div>
+                            <div className="font-medium">{commitment.title}</div>
+                            <div className="text-sm text-muted-foreground">
+                            {commitment.date} at {commitment.time}
+                            </div>
+                        </div>
+                        <Badge variant="outline">Confirmed</Badge>
+                        </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">You have no upcoming volunteer commitments.</p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -149,3 +204,5 @@ export default function VolunteerPage() {
     </div>
   );
 }
+
+    

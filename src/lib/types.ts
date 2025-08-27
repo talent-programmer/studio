@@ -12,6 +12,7 @@ export type AppUser = {
   churchId: string;
   churchName: string;
   isAdmin: boolean;
+  subgroup?: string;
 };
 
 export type ChurchEvent = {
@@ -26,6 +27,7 @@ export type ChurchEvent = {
   category: 'Event' | 'Meeting' | 'Service' | 'Volunteer';
   volunteersNeeded?: number;
   volunteersSignedUp?: number;
+  signedUpUids?: string[];
 };
 
 export type Offering = {
@@ -108,3 +110,5 @@ export type Announcement = {
   title: string;
   content: string;
 };
+
+    
