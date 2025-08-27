@@ -3,11 +3,7 @@
 
 import type { Metadata } from 'next';
 import './globals.css';
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarInset,
-} from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { Toaster } from '@/components/ui/toaster';
 import { AppHeader } from '@/components/layout/app-header';
@@ -41,37 +37,57 @@ export default function RootLayout({
       });
       return () => unsubscribe();
     } else {
-      // If firebase is not configured, stop loading and treat as logged out
       setLoading(false);
     }
   }, []);
 
   const isAuthPage = pathname.startsWith('/auth');
-  const isAdminPage = pathname.startsWith('/admin');
 
-  const renderLoading = () => (
-    <div className="flex min-h-screen items-center justify-center">
-      <Logo className="size-16 animate-spin text-primary" />
-    </div>
-  );
+  if (loading) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+            <body className={cn('font-body antialiased')}>
+                <div className="flex min-h-screen items-center justify-center">
+                    <Logo className="size-16 animate-spin text-primary" />
+                </div>
+            </body>
+        </html>
+    );
+  }
 
-  const renderAppShell = (content: React.ReactNode) => (
-      <SidebarProvider>
-          <div className="flex min-h-screen">
-              <Sidebar>
-                  <AppSidebar />
-              </Sidebar>
-              <div className="flex flex-col flex-1">
-                  <AppHeader />
-                  <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
-                      {content}
-                  </main>
-                  <AppFooter />
-              </div>
-          </div>
-          <Toaster />
-      </SidebarProvider>
-  );
+  if (user && !isAuthPage) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+             <head>
+                <title>Faith Unite</title>
+                <meta name="description" content="A unified platform for church management." />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+                <link
+                href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+                rel="stylesheet"
+                />
+            </head>
+            <body className={cn('font-body antialiased')}>
+                <SidebarProvider>
+                    <div className="relative min-h-screen md:flex">
+                        <Sidebar>
+                            <AppSidebar />
+                        </Sidebar>
+                        <div className="flex-1 md:ml-64">
+                            <AppHeader />
+                            <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
+                                {children}
+                            </main>
+                            <AppFooter />
+                        </div>
+                    </div>
+                </SidebarProvider>
+                <Toaster />
+            </body>
+        </html>
+    )
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -86,16 +102,8 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased')}>
-        {loading ? (
-          renderLoading()
-        ) : user && !isAuthPage ? (
-          renderAppShell(children)
-        ) : (
-          <>
-            {children}
-            <Toaster />
-          </>
-        )}
+        {children}
+        <Toaster />
       </body>
     </html>
   );

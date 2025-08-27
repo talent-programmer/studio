@@ -6,7 +6,6 @@ import { PanelLeft } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
 type SidebarContextType = {
     isMobileMenuOpen: boolean;
@@ -34,22 +33,16 @@ export const SidebarProvider = ({ children }: { children: React.ReactNode }) => 
 };
 
 export const Sidebar = ({ children, className }: { children: React.ReactNode, className?: string }) => {
-    const { isMobileMenuOpen, setIsMobileMenuOpen } = useSidebar();
+    const { isMobileMenuOpen } = useSidebar();
     
     return (
-        <>
-            {/* Mobile Sidebar */}
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                <SheetContent side="left" className="p-0 w-64 md:hidden">
-                   {children}
-                </SheetContent>
-            </Sheet>
-
-            {/* Desktop Sidebar */}
-            <aside className={cn("hidden md:block w-64 flex-shrink-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border", className)}>
-                {children}
-            </aside>
-        </>
+        <aside className={cn(
+            "fixed top-0 left-0 z-20 h-full w-64 -translate-x-full transition-transform md:translate-x-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border",
+            isMobileMenuOpen && "translate-x-0",
+            className
+        )}>
+            {children}
+        </aside>
     );
 };
 Sidebar.displayName = "Sidebar";
@@ -72,7 +65,7 @@ export const SidebarTrigger = ({ className, ...props }: React.ComponentProps<typ
 SidebarTrigger.displayName = "SidebarTrigger";
 
 export const SidebarHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-4 border-b border-sidebar-border", className)} {...props} />
+    <div ref={ref} className={cn("p-4 border-b border-sidebar-border h-16 flex items-center", className)} {...props} />
 ));
 SidebarHeader.displayName = "SidebarHeader";
 
