@@ -30,6 +30,7 @@ const pathToTitle: { [key: string]: string | ((pathname: string) => string) } = 
     '/admin/pricing': 'Subscription',
     '/admin/sundayschool': 'Sunday School Editor',
     '/terms': 'Terms of Use',
+    '/privacy-policy': 'Privacy Policy',
 };
 
 const getTitle = (pathname: string): string => {

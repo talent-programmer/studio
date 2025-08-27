@@ -47,11 +47,30 @@ export default function RootLayout({
   }, []);
 
   const isAuthPage = pathname.startsWith('/auth');
+  const isAdminPage = pathname.startsWith('/admin');
 
   const renderLoading = () => (
     <div className="flex min-h-screen items-center justify-center">
       <Logo className="size-16 animate-spin text-primary" />
     </div>
+  );
+
+  const renderAppShell = (content: React.ReactNode) => (
+      <SidebarProvider>
+          <div className="flex min-h-screen">
+              <Sidebar>
+                  <AppSidebar />
+              </Sidebar>
+              <div className="flex flex-col flex-1">
+                  <AppHeader />
+                  <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
+                      {content}
+                  </main>
+                  <AppFooter />
+              </div>
+          </div>
+          <Toaster />
+      </SidebarProvider>
   );
 
   return (
@@ -69,26 +88,14 @@ export default function RootLayout({
       <body className={cn('font-body antialiased')}>
         {loading ? (
           renderLoading()
-        ) : isAuthPage || !user ? (
+        ) : user && !isAuthPage ? (
+          renderAppShell(children)
+        ) : (
           <>
             {children}
             <Toaster />
           </>
-        ) : (
-          <SidebarProvider>
-            <Sidebar>
-              <AppSidebar />
-            </Sidebar>
-            <SidebarInset>
-              <AppHeader />
-              <main className="flex-1 bg-background">
-                <div className="p-4 sm:p-6 lg:p-8">{children}</div>
-              </main>
-              <AppFooter />
-            </SidebarInset>
-          </SidebarProvider>
         )}
-        {!isAuthPage && user && <Toaster />}
       </body>
     </html>
   );
