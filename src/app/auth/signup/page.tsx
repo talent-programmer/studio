@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Link from 'next/link';
 import { createUserWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
-import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc, addDoc, collection, writeBatch } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,26 +72,33 @@ export default function SignupPage() {
         }
         setIsLoading(true);
         try {
-            // 1. Create the user in Firebase Auth FIRST
+            // 1. Create the user in Firebase Auth
             const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
             const user = userCredential.user;
 
-            // 2. Now that the user is created and authenticated, create the church document
-            const churchRef = await addDoc(collection(db, "churches"), {
-                name: data.churchName,
-                ownerUid: user.uid, // Keep a record of who created the church
-            });
-            const churchId = churchRef.id;
+            // 2. Use a batch write to create church and user docs atomically
+            const batch = writeBatch(db);
 
-            // 3. Create the user profile in Firestore, linking them to the new church
-            await setDoc(doc(db, "users", user.uid), {
+            // Create the church document
+            const churchRef = doc(collection(db, "churches"));
+            batch.set(churchRef, {
+                name: data.churchName,
+                ownerUid: user.uid,
+            });
+
+            // Create the user profile document
+            const userRef = doc(db, "users", user.uid);
+            batch.set(userRef, {
                 uid: user.uid,
                 email: user.email,
                 displayName: data.name,
-                churchId: churchId,
+                churchId: churchRef.id,
                 churchName: data.churchName,
-                isAdmin: true, // The first user to sign up is the admin
+                isAdmin: true, // First user is the admin
             });
+            
+            // 3. Commit the batch
+            await batch.commit();
 
             toast({
                 title: 'Account Created',
@@ -100,9 +107,19 @@ export default function SignupPage() {
             router.push('/dashboard');
         } catch (error: any) {
             console.error("Registration error: ", error);
+            // Provide more specific feedback
+            let errorMessage = 'An unexpected error occurred.';
+            if (error.code === 'auth/email-already-in-use') {
+                errorMessage = 'This email address is already in use. Please try another one.';
+            } else if (error.code === 'permission-denied') {
+                errorMessage = 'Database permission denied. Please check your Firestore security rules.';
+            } else {
+                errorMessage = error.message;
+            }
+            
             toast({
                 title: 'Registration Failed',
-                description: error.message || 'An unexpected error occurred.',
+                description: errorMessage,
                 variant: 'destructive',
             });
         } finally {
