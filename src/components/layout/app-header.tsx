@@ -56,12 +56,10 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">
-      <div className="md:hidden">
-        <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(true)}>
-            <Menu className="size-5" />
-            <span className="sr-only">Open Menu</span>
-        </Button>
-      </div>
+      <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMobileMenuOpen(true)}>
+          <Menu className="size-5" />
+          <span className="sr-only">Open Menu</span>
+      </Button>
       <div className="flex-1">
         <h1 className="text-xl font-semibold">{title}</h1>
       </div>

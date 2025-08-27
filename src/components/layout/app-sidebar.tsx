@@ -93,11 +93,7 @@ export function AppSidebar() {
     return pathname === href;
   };
   
-  if (!user) {
-    return null; // Don't render sidebar content if no user
-  }
-
-  const isAdmin = user.email && adminEmails.includes(user.email);
+  const isAdmin = user?.email && adminEmails.includes(user.email);
 
   return (
     <Sidebar>

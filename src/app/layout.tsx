@@ -41,7 +41,7 @@ export default function RootLayout({
     return () => unsubscribe();
   }, []);
 
-  const isAuthPage = pathname.startsWith('/auth');
+  const isAuthPage = pathname.startsWith('/auth') || pathname === '/pricing';
 
   const renderAppShell = (content: React.ReactNode) => (
      <SidebarProvider>
@@ -49,7 +49,7 @@ export default function RootLayout({
             <AppSidebar />
             <div className="md:ml-64">
                 <AppHeader />
-                <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
+                <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
                     {content}
                 </main>
                 <AppFooter />
