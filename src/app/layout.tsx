@@ -47,7 +47,7 @@ export default function RootLayout({
      <SidebarProvider>
         <div className="relative min-h-screen">
             <AppSidebar />
-            <div className="md:ml-64">
+            <div className="md:pl-64">
                 <AppHeader />
                 <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
                     {content}

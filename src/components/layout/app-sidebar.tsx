@@ -34,7 +34,7 @@ import {
 import React from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { useSidebar } from '../ui/sidebar';
+import { useSidebar } from '@/components/ui/sidebar';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -107,7 +107,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {memberRoutes.map((route) => (
             <SidebarMenuItem key={route.href}>
-              <Link href={route.href}>
+              <Link href={route.href} passHref>
                 <SidebarMenuButton isActive={isActive(route.href)}>
                   <route.icon className="size-4" />
                   <span>{route.label}</span>
@@ -124,7 +124,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {adminRoutes.map((route) => (
                 <SidebarMenuItem key={route.href}>
-                  <Link href={route.href}>
+                  <Link href={route.href} passHref>
                     <SidebarMenuButton isActive={isActive(route.href)}>
                       <route.icon className="size-4" />
                       <span>{route.label}</span>
@@ -139,7 +139,7 @@ export function AppSidebar() {
             <SidebarMenu>
                 {aiRoutes.map((route) => (
                     <SidebarMenuItem key={route.href}>
-                        <Link href={route.href}>
+                        <Link href={route.href} passHref>
                             <SidebarMenuButton isActive={isActive(route.href)}>
                                 <route.icon className="size-4" />
                                 <span>{route.label}</span>
