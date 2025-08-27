@@ -72,17 +72,18 @@ export default function SignupPage() {
         }
         setIsLoading(true);
         try {
-            // 1. Create a new church document
-            const churchRef = await addDoc(collection(db, "churches"), {
-                name: data.churchName
-            });
-            const churchId = churchRef.id;
-
-            // 2. Create the user in Firebase Auth
+            // 1. Create the user in Firebase Auth FIRST
             const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
             const user = userCredential.user;
 
-            // 3. Create the user profile in Firestore
+            // 2. Now that the user is created and authenticated, create the church document
+            const churchRef = await addDoc(collection(db, "churches"), {
+                name: data.churchName,
+                ownerUid: user.uid, // Keep a record of who created the church
+            });
+            const churchId = churchRef.id;
+
+            // 3. Create the user profile in Firestore, linking them to the new church
             await setDoc(doc(db, "users", user.uid), {
                 uid: user.uid,
                 email: user.email,

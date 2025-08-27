@@ -1,41 +1,61 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper function to check if the user is an admin of their church
+
+    // A user is a Super Admin if they have the isSuperAdmin flag set to true.
+    function isSuperAdmin() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuperAdmin == true;
+    }
+
+    // A user is a Church Admin if they belong to the churchId and have the isAdmin flag.
     function isChurchAdmin(churchId) {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId &&
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
     
-    // Helper function to check if a user belongs to a specific church
-    function isMemberOf(churchId) {
-      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
-      return userDoc.exists && userDoc.data.churchId == churchId;
+    // A user is a member of a church if their user profile has the matching churchId.
+    function isChurchMember(churchId) {
+       return request.auth != null &&
+              exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId;
     }
     
-    // Allow new users to be created, and for users to update their own profile
-    match /users/{userId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth.uid == userId; // Allow a user to create their own doc
-      allow update: if request.auth.uid == userId; // Allow a user to update their own doc
-      allow delete: if false; // Nobody can delete user docs
+    // A user can update their own profile.
+    function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
     }
 
-    // Allow a user to create a church record during signup
     match /churches/{churchId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null; // Allow authenticated users to create a church
-      allow update, delete: if isChurchAdmin(resource.id);
+      allow read: if request.auth != null; // Any authenticated user can see church names.
+      // Allow a church to be created only if the person creating it is authenticated.
+      // This is now safe because we create the user in Auth before running this.
+      allow create: if request.auth != null; 
+      allow update, delete: if isChurchAdmin(churchId) || isSuperAdmin();
     }
-    
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      // Allow a user to create their own document if the UID matches.
+      allow create: if isOwner(userId);
+      // Allow a user to update their own document, but NOT to make themselves an admin or superadmin.
+      allow update: if isOwner(userId) && 
+                       !('isAdmin' in request.resource.data && request.resource.data.isAdmin == true) &&
+                       !('isSuperAdmin' in request.resource.data && request.resource.data.isSuperAdmin == true);
+      
+      // Allow SuperAdmins or other Admins of the SAME church to manage users.
+      allow update: if isSuperAdmin() || isChurchAdmin(get(/databases/$(database)/documents/users/$(userId)).data.churchId);
+      
+      allow delete: if isSuperAdmin();
+    }
+
     // Generic rule for all other collections (events, announcements, etc.)
     match /{collection}/{docId} {
-      allow read: if isMemberOf(resource.data.churchId);
-      allow create: if isChurchAdmin(request.resource.data.churchId);
-      allow update, delete: if isChurchAdmin(resource.data.churchId);
+      allow read: if isChurchMember(resource.data.churchId);
+      allow create: if isChurchAdmin(request.resource.data.churchId) || isSuperAdmin();
+      allow update, delete: if isChurchAdmin(resource.data.churchId) || isSuperAdmin();
     }
   }
 }
