@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarSeparator,
+  SidebarOverlay,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons/logo';
 import {
@@ -73,7 +74,7 @@ const adminEmails = ['admin@example.com'];
 export function AppSidebar() {
   const pathname = usePathname();
   const [user, setUser] = React.useState<User | null>(null);
-  const { setIsMobileMenuOpen } = useSidebar();
+  const { setIsOpen } = useSidebar();
 
 
   React.useEffect(() => {
@@ -86,8 +87,8 @@ export function AppSidebar() {
   }, []);
   
   React.useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname, setIsMobileMenuOpen])
+    setIsOpen(false);
+  }, [pathname, setIsOpen])
 
   const isActive = (href: string) => {
     return pathname === href;
@@ -96,61 +97,64 @@ export function AppSidebar() {
   const isAdmin = user?.email && adminEmails.includes(user.email);
 
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <div className="flex items-center gap-2">
-          <Logo className="size-8 text-sidebar-primary" />
-          <span className="text-lg font-semibold">Faith Unite</span>
-        </div>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          {memberRoutes.map((route) => (
-            <SidebarMenuItem key={route.href}>
-              <Link href={route.href} passHref>
-                <SidebarMenuButton isActive={isActive(route.href)}>
-                  <route.icon className="size-4" />
-                  <span>{route.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+    <>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Logo className="size-8 text-sidebar-primary" />
+            <span className="text-lg font-semibold">Faith Unite</span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {memberRoutes.map((route) => (
+              <SidebarMenuItem key={route.href}>
+                <Link href={route.href} passHref>
+                  <SidebarMenuButton isActive={isActive(route.href)}>
+                    <route.icon className="size-4" />
+                    <span>{route.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
 
-        {isAdmin && (
-          <>
-            <SidebarSeparator />
-            <div className="px-2 text-sm font-medium text-sidebar-foreground/70">Admin</div>
-            <SidebarMenu>
-              {adminRoutes.map((route) => (
-                <SidebarMenuItem key={route.href}>
-                  <Link href={route.href} passHref>
-                    <SidebarMenuButton isActive={isActive(route.href)}>
-                      <route.icon className="size-4" />
-                      <span>{route.label}</span>
-                    </SidebarMenuButton>
-                  </Link>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-            
-            <SidebarSeparator />
-            <div className="px-2 text-sm font-medium text-sidebar-foreground/70">AI Tools</div>
-            <SidebarMenu>
-                {aiRoutes.map((route) => (
-                    <SidebarMenuItem key={route.href}>
-                        <Link href={route.href} passHref>
-                            <SidebarMenuButton isActive={isActive(route.href)}>
-                                <route.icon className="size-4" />
-                                <span>{route.label}</span>
-                            </SidebarMenuButton>
-                        </Link>
-                    </SidebarMenuItem>
+          {isAdmin && (
+            <>
+              <SidebarSeparator />
+              <div className="px-2 text-sm font-medium text-sidebar-foreground/70">Admin</div>
+              <SidebarMenu>
+                {adminRoutes.map((route) => (
+                  <SidebarMenuItem key={route.href}>
+                    <Link href={route.href} passHref>
+                      <SidebarMenuButton isActive={isActive(route.href)}>
+                        <route.icon className="size-4" />
+                        <span>{route.label}</span>
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
                 ))}
-            </SidebarMenu>
-          </>
-        )}
-      </SidebarContent>
-    </Sidebar>
+              </SidebarMenu>
+              
+              <SidebarSeparator />
+              <div className="px-2 text-sm font-medium text-sidebar-foreground/70">AI Tools</div>
+              <SidebarMenu>
+                  {aiRoutes.map((route) => (
+                      <SidebarMenuItem key={route.href}>
+                          <Link href={route.href} passHref>
+                              <SidebarMenuButton isActive={isActive(route.href)}>
+                                  <route.icon className="size-4" />
+                                  <span>{route.label}</span>
+                              </SidebarMenuButton>
+                          </Link>
+                      </SidebarMenuItem>
+                  ))}
+              </SidebarMenu>
+            </>
+          )}
+        </SidebarContent>
+      </Sidebar>
+      <SidebarOverlay />
+    </>
   );
 }

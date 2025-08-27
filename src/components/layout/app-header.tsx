@@ -52,11 +52,11 @@ const getTitle = (pathname: string): string => {
 export function AppHeader() {
     const pathname = usePathname();
     const title = getTitle(pathname);
-    const { setIsMobileMenuOpen } = useSidebar();
+    const { setIsOpen } = useSidebar();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-8">
-      <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMobileMenuOpen(true)}>
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6 md:px-8">
+      <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsOpen(true)}>
           <Menu className="size-5" />
           <span className="sr-only">Open Menu</span>
       </Button>

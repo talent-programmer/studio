@@ -3,13 +3,11 @@
 
 import * as React from "react"
 import { X } from "lucide-react"
-
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 
 type SidebarContextType = {
-    isMobileMenuOpen: boolean;
-    setIsMobileMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    isOpen: boolean;
+    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const SidebarContext = React.createContext<SidebarContextType | undefined>(undefined);
@@ -23,39 +21,49 @@ export const useSidebar = () => {
 };
 
 export const SidebarProvider = ({ children }: { children: React.ReactNode }) => {
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+    const [isOpen, setIsOpen] = React.useState(false);
 
     return (
-        <SidebarContext.Provider value={{ isMobileMenuOpen, setIsMobileMenuOpen }}>
+        <SidebarContext.Provider value={{ isOpen, setIsOpen }}>
             {children}
         </SidebarContext.Provider>
     );
 };
 
-export const Sidebar = ({ children, className }: { children: React.ReactNode, className?: string }) => {
-    const { isMobileMenuOpen, setIsMobileMenuOpen } = useSidebar();
-    
+export const Sidebar = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, children, ...props }, ref) => {
+    const { isOpen } = useSidebar();
     return (
-        <>
-            <aside className={cn(
-                "fixed top-0 left-0 z-40 h-full w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform -translate-x-full md:translate-x-0",
-                isMobileMenuOpen && "translate-x-0",
+        <aside 
+            ref={ref} 
+            className={cn(
+                "fixed top-0 left-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border", 
+                "transition-transform -translate-x-full md:translate-x-0",
+                isOpen && "translate-x-0",
                 className
-            )}>
-                <div className="flex h-full flex-col">
-                    {children}
-                </div>
-            </aside>
-            {isMobileMenuOpen && (
-                 <div 
-                    className="fixed inset-0 z-30 bg-black/50 md:hidden"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                />
-            )}
-        </>
+            )} 
+            {...props}
+        >
+             <div className="flex h-full flex-col">
+                {children}
+            </div>
+        </aside>
     );
-};
+});
 Sidebar.displayName = "Sidebar";
+
+export const SidebarOverlay = () => {
+    const { isOpen, setIsOpen } = useSidebar();
+    return (
+        <div 
+            className={cn(
+                "fixed inset-0 z-30 bg-black/50 md:hidden",
+                isOpen ? "block" : "hidden"
+            )}
+            onClick={() => setIsOpen(false)}
+        />
+    )
+}
+SidebarOverlay.displayName = "SidebarOverlay";
 
 
 export const SidebarHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
@@ -78,7 +86,7 @@ export const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.HTMLAttribu
 ));
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
-const SidebarMenuButton = React.forwardRef<
+export const SidebarMenuButton = React.forwardRef<
     HTMLButtonElement,
     React.ButtonHTMLAttributes<HTMLButtonElement> & { isActive?: boolean }
 >(({ className, isActive, ...props }, ref) => (
@@ -96,13 +104,10 @@ const SidebarMenuButton = React.forwardRef<
 ));
 SidebarMenuButton.displayName = "SidebarMenuButton";
 
-
-const SidebarSeparator = React.forwardRef<
+export const SidebarSeparator = React.forwardRef<
   HTMLHRElement,
   React.HTMLAttributes<HTMLHRElement>
 >(({ className, ...props }, ref) => (
   <hr ref={ref} className={cn("my-2 border-sidebar-border", className)} {...props} />
 ));
 SidebarSeparator.displayName = "SidebarSeparator"
-
-export { SidebarMenuButton, SidebarSeparator };

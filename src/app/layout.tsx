@@ -41,26 +41,23 @@ export default function RootLayout({
     return () => unsubscribe();
   }, []);
 
-  const isAuthPage = pathname.startsWith('/auth') || pathname === '/pricing';
-
-  const renderAppShell = (content: React.ReactNode) => (
-     <SidebarProvider>
-        <div className="relative min-h-screen">
-            <AppSidebar />
-            <div className="md:pl-64">
-                <AppHeader />
-                <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
-                    {content}
-                </main>
-                <AppFooter />
-            </div>
-        </div>
-    </SidebarProvider>
-  );
+  const isAuthPage = pathname.startsWith('/auth') || pathname.startsWith('/pricing');
+  
+  if (loading) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+            <body className={cn('font-body antialiased')}>
+                <div className="flex min-h-screen items-center justify-center">
+                    <Logo className="size-16 animate-spin text-primary" />
+                </div>
+            </body>
+        </html>
+    );
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
+       <head>
         <title>Faith Unite</title>
         <meta name="description" content="A unified platform for church management." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -71,12 +68,19 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased')}>
-        {loading ? (
-           <div className="flex min-h-screen items-center justify-center">
-             <Logo className="size-16 animate-spin text-primary" />
-           </div>
-        ) : user && !isAuthPage ? (
-            renderAppShell(children)
+        {user && !isAuthPage ? (
+            <SidebarProvider>
+                <div className="relative min-h-screen">
+                    <AppSidebar />
+                    <div className="md:pl-64">
+                        <AppHeader />
+                        <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8">
+                            {children}
+                        </main>
+                        <AppFooter />
+                    </div>
+                </div>
+            </SidebarProvider>
         ) : (
           children
         )}
