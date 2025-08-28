@@ -181,7 +181,7 @@ export default function SundaySchoolEditorPage() {
                         <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                     </TableRow>
                 ))
-              ) : (
+              ) : materials.length > 0 ? (
                 materials.map((material) => (
                     <TableRow key={material.id}>
                     <TableCell className="font-medium">{format(new Date(material.date), 'PPP')}</TableCell>
@@ -223,6 +223,12 @@ export default function SundaySchoolEditorPage() {
                     </TableCell>
                     </TableRow>
                 ))
+              ) : (
+                <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                        No materials found.
+                    </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>

@@ -224,7 +224,7 @@ export default function MembersPage() {
                         <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                     </TableRow>
                 ))
-              ) : (
+              ) : members.length > 0 ? (
                 members.map((member) => (
                     <TableRow key={member.id}>
                     <TableCell className="font-medium">{member.name}</TableCell>
@@ -275,6 +275,12 @@ export default function MembersPage() {
                     </TableCell>
                     </TableRow>
                 ))
+              ) : (
+                <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                        No members found.
+                    </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>

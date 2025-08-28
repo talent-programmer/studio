@@ -76,7 +76,7 @@ export default function EventsPage() {
                     </CardFooter>
                 </Card>
             ))
-        ) : (
+        ) : events.length > 0 ? (
             events.map((event) => (
             <Card key={event.id} className="flex flex-col">
                 <CardHeader className="p-0">
@@ -123,6 +123,12 @@ export default function EventsPage() {
                 </CardFooter>
             </Card>
             ))
+        ) : (
+            <div className="md:col-span-2 lg:col-span-3">
+                <Card className="h-64 flex items-center justify-center">
+                    <p className="text-muted-foreground">No events found.</p>
+                </Card>
+            </div>
         )}
       </div>
     </div>

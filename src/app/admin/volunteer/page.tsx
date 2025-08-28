@@ -207,7 +207,7 @@ export default function VolunteerAdminPage() {
                             <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                         </TableRow>
                     ))
-                ) : (
+                ) : opportunities.length > 0 ? (
                     opportunities.map((opp) => (
                         <TableRow key={opp.id}>
                         <TableCell className="font-medium">{opp.title}</TableCell>
@@ -256,6 +256,12 @@ export default function VolunteerAdminPage() {
                         </TableCell>
                         </TableRow>
                     ))
+                ) : (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                            No volunteer opportunities found.
+                        </TableCell>
+                    </TableRow>
                 )}
                 </TableBody>
             </Table>

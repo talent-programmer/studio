@@ -207,7 +207,7 @@ export default function AnnouncementsPage() {
                             <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                         </TableRow>
                     ))
-                ) : (
+                ) : announcements.length > 0 ? (
                     announcements.map((announcement) => (
                         <TableRow key={announcement.id}>
                         <TableCell className="font-medium">{announcement.title}</TableCell>
@@ -249,6 +249,12 @@ export default function AnnouncementsPage() {
                         </TableCell>
                         </TableRow>
                     ))
+                ) : (
+                    <TableRow>
+                        <TableCell colSpan={3} className="h-24 text-center">
+                            No announcements found.
+                        </TableCell>
+                    </TableRow>
                 )}
                 </TableBody>
             </Table>

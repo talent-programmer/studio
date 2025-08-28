@@ -205,7 +205,7 @@ export default function SubgroupsPage() {
                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                         </TableRow>
                     ))
-                ) : (
+                ) : subgroups.length > 0 ? (
                     subgroups.map((subgroup) => (
                         <TableRow key={subgroup.id}>
                         <TableCell className="font-medium">{subgroup.name}</TableCell>
@@ -254,6 +254,12 @@ export default function SubgroupsPage() {
                         </TableCell>
                         </TableRow>
                     ))
+                ) : (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                            No subgroups found.
+                        </TableCell>
+                    </TableRow>
                 )}
                 </TableBody>
             </Table>

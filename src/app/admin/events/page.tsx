@@ -204,7 +204,7 @@ export default function EventsPage() {
                             <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                         </TableRow>
                     ))
-                ) : (
+                ) : events.length > 0 ? (
                     events.map((event) => (
                         <TableRow key={event.id}>
                         <TableCell className="font-medium">{event.title}</TableCell>
@@ -247,6 +247,12 @@ export default function EventsPage() {
                         </TableCell>
                         </TableRow>
                     ))
+                ) : (
+                    <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center">
+                            No events found.
+                        </TableCell>
+                    </TableRow>
                 )}
                 </TableBody>
             </Table>
