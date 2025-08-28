@@ -37,7 +37,8 @@ export type Offering = {
   email: string;
   amount: number;
   date: string;
-  method: 'Credit Card' | 'Bank Transfer' | 'Zelle';
+  method: 'Credit Card' | 'Bank Transfer' | 'Zelle' | 'Cash/Check';
+  fund: 'General' | 'Missions' | 'Building';
 };
 
 export type AttendanceRecord = {

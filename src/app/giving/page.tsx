@@ -7,6 +7,8 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -22,6 +24,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { givingSettings } from '@/lib/settings';
 import { createPaymentIntent } from '@/ai/flows/create-payment-intent';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import type { Offering } from '@/lib/types';
 
 
 const givingFormSchema = z.object({
@@ -40,10 +45,11 @@ const defaultValues: Partial<GivingFormValues> = {
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
-const CheckoutForm = ({ amount, fund }: { amount: number, fund: string }) => {
+const CheckoutForm = ({ amount, fund }: { amount: number, fund: z.infer<typeof givingFormSchema>['fund'] }) => {
     const stripe = useStripe();
     const elements = useElements();
     const { toast } = useToast();
+    const { user } = useAuth();
     const [isLoading, setIsLoading] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
@@ -52,8 +58,8 @@ const CheckoutForm = ({ amount, fund }: { amount: number, fund: string }) => {
         setIsLoading(true);
         setErrorMessage(null);
 
-        if (!stripe || !elements) {
-            setErrorMessage('Stripe has not loaded yet. Please wait a moment and try again.');
+        if (!stripe || !elements || !user || !db) {
+            setErrorMessage('An essential service is not ready. Please wait a moment and try again.');
             setIsLoading(false);
             return;
         }
@@ -71,6 +77,10 @@ const CheckoutForm = ({ amount, fund }: { amount: number, fund: string }) => {
             const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
                 payment_method: {
                     card: cardElement,
+                    billing_details: {
+                        name: user.displayName || undefined,
+                        email: user.email || undefined,
+                    }
                 },
             });
 
@@ -78,6 +88,19 @@ const CheckoutForm = ({ amount, fund }: { amount: number, fund: string }) => {
                 setErrorMessage(error.message ?? 'An unexpected error occurred.');
                 toast({ title: 'Payment Failed', description: error.message, variant: 'destructive' });
             } else if (paymentIntent?.status === 'succeeded') {
+                
+                // Save to Firestore
+                const offeringRecord: Omit<Offering, 'id'> = {
+                    churchId: user.churchId,
+                    name: user.displayName || 'Anonymous',
+                    email: user.email || 'unknown',
+                    amount: amount,
+                    date: format(new Date(), 'yyyy-MM-dd'),
+                    method: 'Credit Card',
+                    fund: fund as Offering['fund'],
+                };
+                await addDoc(collection(db, 'offerings'), offeringRecord);
+
                 toast({
                     title: "Thank you for your generosity!",
                     description: `Your gift of $${amount} to the ${fund} fund has been processed successfully.`,
@@ -130,6 +153,7 @@ const CheckoutForm = ({ amount, fund }: { amount: number, fund: string }) => {
 
 
 export default function GivingPage() {
+    const { user } = useAuth();
     const form = useForm<GivingFormValues>({
         resolver: zodResolver(givingFormSchema),
         defaultValues,
