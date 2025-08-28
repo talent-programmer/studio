@@ -268,7 +268,7 @@ export default function OfferingReportsPage() {
                         <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                     </TableRow>
                 ))
-              ) : (
+              ) : offerings.length > 0 ? (
                 offerings.map((offering) => (
                     <TableRow key={offering.id}>
                     <TableCell className="font-medium">{offering.name}</TableCell>
@@ -317,6 +317,12 @@ export default function OfferingReportsPage() {
                         </TableCell>
                     </TableRow>
                 ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    No offering records found.
+                  </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>

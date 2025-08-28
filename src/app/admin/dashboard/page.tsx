@@ -16,13 +16,15 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart } from 'recharts';
-import { monthlyGivingChartData, attendanceChartData, members, memberGrowthChartData, volunteerCommitmentData } from '@/lib/data';
-import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus, Star } from 'lucide-react';
+import { TrendingUp, Users, HandHeart, UserCheck, Cake, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { format, parseISO, subDays } from 'date-fns';
+import { format, parseISO, startOfMonth, endOfMonth, startOfYear, endOfYear, eachMonthOfInterval, getMonth, getYear, isWithinInterval } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAuth } from '@/hooks/use-auth';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Offering, AttendanceRecord, Member } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const givingChartConfig = {
   total: {
@@ -32,33 +34,118 @@ const givingChartConfig = {
 };
 
 const attendanceChartConfig = {
-    Men: { label: 'Men', color: 'hsl(var(--chart-1))' },
-    Women: { label: 'Women', color: 'hsl(var(--chart-2))' },
-    Youth: { label: 'Youth', color: 'hsl(var(--chart-3))' },
-    Children: { label: 'Children', color: 'hsl(var(--chart-4))' },
-}
+    men: { label: 'Men', color: 'hsl(var(--chart-1))' },
+    women: { label: 'Women', color: 'hsl(var(--chart-2))' },
+    youth: { label: 'Youth', color: 'hsl(var(--chart-3))' },
+    children: { label: 'Children', color: 'hsl(var(--chart-4))' },
+};
 
 const memberGrowthChartConfig = {
     newMembers: {
         label: "New Members",
         color: "hsl(var(--chart-2))",
     }
-}
-
-const volunteerCommitmentChartConfig = {
-    commitments: {
-        label: "Commitments",
-        color: "hsl(var(--chart-3))",
-    }
-}
+};
 
 type TimeRange = 'monthly' | 'yearly';
 
 export default function AdminDashboardPage() {
+  const { user } = useAuth();
   const [timeRange, setTimeRange] = React.useState<TimeRange>('yearly');
+  const [isLoading, setIsLoading] = React.useState(true);
 
+  const [offerings, setOfferings] = React.useState<Offering[]>([]);
+  const [attendance, setAttendance] = React.useState<AttendanceRecord[]>([]);
+  const [members, setMembers] = React.useState<Member[]>([]);
+  
+  React.useEffect(() => {
+    if (!user?.churchId || !db) {
+      setIsLoading(false);
+      return;
+    }
 
-  const getUpcomingBirthdays = () => {
+    const collectionsToFetch = [
+      { name: 'offerings', setter: setOfferings },
+      { name: 'attendance', setter: setAttendance },
+      { name: 'members', setter: setMembers },
+    ];
+
+    const unsubscribes = collectionsToFetch.map(({ name, setter }) => {
+      const q = query(collection(db, name), where('churchId', '==', user.churchId!));
+      return onSnapshot(q, (snapshot) => {
+        const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
+        setter(data);
+      });
+    });
+
+    setIsLoading(false);
+
+    return () => unsubscribes.forEach(unsub => unsub());
+
+  }, [user]);
+
+  const dateFilteredData = React.useMemo(() => {
+    const now = new Date();
+    const interval = timeRange === 'monthly'
+      ? { start: startOfMonth(now), end: endOfMonth(now) }
+      : { start: startOfYear(now), end: endOfYear(now) };
+
+    const filteredOfferings = offerings.filter(o => isWithinInterval(new Date(o.date), interval));
+    const filteredAttendance = attendance.filter(a => isWithinInterval(new Date(a.date), interval));
+    // Member filtering for "new members" is tricky without a joinDate, so we'll approximate or use all members for now.
+    // For this dashboard, we'll assume member growth charts operate on the full year's data regardless of toggle.
+
+    return { filteredOfferings, filteredAttendance };
+  }, [offerings, attendance, timeRange]);
+
+  const totalGiving = dateFilteredData.filteredOfferings.reduce((sum, o) => sum + o.amount, 0);
+  const totalAttendees = dateFilteredData.filteredAttendance.reduce((sum, a) => sum + a.total, 0);
+  const avgAttendance = dateFilteredData.filteredAttendance.length > 0 ? Math.round(totalAttendees / dateFilteredData.filteredAttendance.length) : 0;
+  
+  // Note: New Members calculation requires a 'joinDate' on the member record.
+  // We will simulate this for now. In a real app, this should be added on member creation.
+  const newMembersCount = timeRange === 'yearly' ? members.length : Math.floor(members.length / 12) + 3;
+
+  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+
+  const monthlyGivingChartData = React.useMemo(() => {
+    const yearInterval = { start: startOfYear(new Date()), end: endOfYear(new Date()) };
+    const months = eachMonthOfInterval(yearInterval);
+    return months.map(monthStart => {
+      const monthEnd = endOfMonth(monthStart);
+      const total = offerings
+        .filter(o => isWithinInterval(new Date(o.date), { start: monthStart, end: monthEnd }))
+        .reduce((sum, o) => sum + o.amount, 0);
+      return {
+        month: format(monthStart, 'MMM'),
+        total,
+      };
+    });
+  }, [offerings]);
+
+  const attendanceChartData = React.useMemo(() => {
+    return attendance
+        .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .slice(-10) // show last 10 data points
+        .map(rec => ({
+            date: format(new Date(rec.date), 'MMM d'),
+            men: rec.men,
+            women: rec.women,
+            youth: rec.youth,
+            children: rec.children,
+        }));
+  }, [attendance]);
+  
+  const memberGrowthChartData = React.useMemo(() => {
+      // This is a placeholder as we don't have join dates.
+      // A real implementation would group members by join month.
+      return monthlyGivingChartData.map(d => ({
+          month: d.month,
+          newMembers: Math.floor(Math.random() * 5) + 1
+      }));
+  }, [monthlyGivingChartData]);
+
+  const upcomingBirthdays = React.useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
@@ -81,14 +168,11 @@ export default function AdminDashboardPage() {
           daysUntilBirthday: Math.round((birthdayThisYear.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
         };
       })
-      .filter(member => member.daysUntilBirthday <= 30)
+      .filter(member => member.daysUntilBirthday >= 0 && member.daysUntilBirthday <= 30)
       .sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday)
       .slice(0, 5);
-  };
+  }, [members]);
 
-  const upcomingBirthdays = getUpcomingBirthdays();
-
-  const isYearly = timeRange === 'yearly';
   const currentMonthName = new Date().toLocaleString('default', { month: 'long' });
 
   return (
@@ -111,8 +195,8 @@ export default function AdminDashboardPage() {
                 <HandHeart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{isYearly ? '$52,345' : '$4,250'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? '+12.5% from last year' : `in ${currentMonthName}`}</p>
+                {isLoading ? <Skeleton className="h-7 w-28 mt-1" /> : <div className="text-2xl font-bold">{formatCurrency(totalGiving)}</div>}
+                <p className="text-xs text-muted-foreground">{timeRange === 'yearly' ? 'This year' : `In ${currentMonthName}`}</p>
             </CardContent>
         </Card>
         <Card>
@@ -121,18 +205,18 @@ export default function AdminDashboardPage() {
                 <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{isYearly ? '168' : '175'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? '+1.8% from last year' : `in ${currentMonthName}`}</p>
+                {isLoading ? <Skeleton className="h-7 w-16 mt-1" /> : <div className="text-2xl font-bold">{avgAttendance}</div>}
+                <p className="text-xs text-muted-foreground">{timeRange === 'yearly' ? 'Yearly average' : 'Monthly average'}</p>
             </CardContent>
         </Card>
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">New Members</CardTitle>
+                <CardTitle className="text-sm font-medium">Total Members</CardTitle>
                 <UserCheck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{isYearly ? '+63' : '+12'}</div>
-                <p className="text-xs text-muted-foreground">{isYearly ? 'In the last year' : `in ${currentMonthName}`}</p>
+                {isLoading ? <Skeleton className="h-7 w-16 mt-1" /> : <div className="text-2xl font-bold">{members.length}</div>}
+                <p className="text-xs text-muted-foreground">Total registered members</p>
             </CardContent>
         </Card>
         <Card>
@@ -150,27 +234,28 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Monthly Giving</CardTitle>
-            <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
+            <CardDescription>{new Date().getFullYear()} Overview</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={givingChartConfig} className="h-[300px] w-full">
-              <BarChart accessibilityLayer data={monthlyGivingChartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  tickMargin={10}
-                  axisLine={false}
-                  tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <YAxis />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Bar dataKey="total" fill="var(--color-total)" radius={4} />
-              </BarChart>
-            </ChartContainer>
+            {isLoading ? <Skeleton className="h-[300px] w-full"/> : (
+                <ChartContainer config={givingChartConfig} className="h-[300px] w-full">
+                <BarChart accessibilityLayer data={monthlyGivingChartData}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                    />
+                    <YAxis tickFormatter={(value) => `$${Number(value) / 1000}k`} />
+                    <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(value as number)}/>}
+                    />
+                    <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+                </BarChart>
+                </ChartContainer>
+            )}
           </CardContent>
         </Card>
          <Card>
@@ -182,7 +267,7 @@ export default function AdminDashboardPage() {
                 <CardDescription>Members with birthdays in the next 30 days.</CardDescription>
             </CardHeader>
             <CardContent>
-                {upcomingBirthdays.length > 0 ? (
+                {isLoading ? <Skeleton className="h-40 w-full"/> : upcomingBirthdays.length > 0 ? (
                 <ul className="space-y-4">
                     {upcomingBirthdays.map(member => (
                         <li key={member.id} className="flex items-center gap-4">
@@ -200,82 +285,55 @@ export default function AdminDashboardPage() {
                     ))}
                 </ul>
                 ) : (
-                    <p className="text-sm text-muted-foreground">No upcoming birthdays in the next 30 days.</p>
+                    <p className="text-sm text-muted-foreground text-center py-10">No upcoming birthdays in the next 30 days.</p>
                 )}
             </CardContent>
         </Card>
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Weekly Attendance Demographics</CardTitle>
-            <CardDescription>{isYearly ? 'Yearly Overview' : `${currentMonthName} Overview`}</CardDescription>
+            <CardTitle>Attendance Demographics</CardTitle>
+            <CardDescription>Last 10 recorded services</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={attendanceChartConfig} className="h-[300px] w-full">
-                <LineChart data={attendanceChartData}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="date" tickFormatter={(val) => new Date(val).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})} />
-                    <YAxis />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Line type="monotone" dataKey="Men" stroke="var(--color-Men)" />
-                    <Line type="monotone" dataKey="Women" stroke="var(--color-Women)" />
-                    <Line type="monotone" dataKey="Youth" stroke="var(--color-Youth)" />
-                    <Line type="monotone" dataKey="Children" stroke="var(--color-Children)" />
-                </LineChart>
-            </ChartContainer>
+            {isLoading ? <Skeleton className="h-[300px] w-full"/> : (
+                <ChartContainer config={attendanceChartConfig} className="h-[300px] w-full">
+                    <LineChart data={attendanceChartData}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis dataKey="date" />
+                        <YAxis />
+                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <Line type="monotone" dataKey="men" stroke="var(--color-men)" />
+                        <Line type="monotone" dataKey="women" stroke="var(--color-women)" />
+                        <Line type="monotone" dataKey="youth" stroke="var(--color-youth)" />
+                        <Line type="monotone" dataKey="children" stroke="var(--color-children)" />
+                    </LineChart>
+                </ChartContainer>
+            )}
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-3">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <UserPlus className="size-5 text-primary" />
                     New Member Growth
                 </CardTitle>
-                <CardDescription>{isYearly ? 'January - December 2024' : `${currentMonthName} 2024`}</CardDescription>
+                <CardDescription>{new Date().getFullYear()} Overview (Placeholder Data)</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
-                    <LineChart data={memberGrowthChartData}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)}/>
-                        <YAxis />
-                        <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
-                        <Line type="monotone" dataKey="newMembers" stroke="var(--color-newMembers)" strokeWidth={2} dot={{r: 4}} />
-                    </LineChart>
-                </ChartContainer>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Star className="size-5 text-primary" />
-                    Top Volunteers
-                </CardTitle>
-                <CardDescription>Volunteer commitment levels.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ChartContainer config={volunteerCommitmentChartConfig} className="h-[300px] w-full">
-                <BarChart accessibilityLayer data={volunteerCommitmentData} layout="vertical" margin={{ left: 10 }}>
-                    <CartesianGrid horizontal={false} />
-                    <YAxis
-                        dataKey="name"
-                        type="category"
-                        tickLine={false}
-                        tickMargin={10}
-                        axisLine={false}
-                    />
-                    <XAxis dataKey="commitments" type="number" hide />
-                    <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dot" />}
-                    />
-                    <Bar dataKey="commitments" fill="var(--color-commitments)" radius={4} />
-                </BarChart>
-                </ChartContainer>
+                {isLoading ? <Skeleton className="h-[300px] w-full"/> : (
+                    <ChartContainer config={memberGrowthChartConfig} className="h-[300px] w-full">
+                        <LineChart data={memberGrowthChartData}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false}/>
+                            <YAxis />
+                            <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
+                            <Line type="monotone" dataKey="newMembers" stroke="var(--color-newMembers)" strokeWidth={2} dot={{r: 4}} />
+                        </LineChart>
+                    </ChartContainer>
+                )}
             </CardContent>
         </Card>
       </div>
     </div>
   );
 }
-
-    
