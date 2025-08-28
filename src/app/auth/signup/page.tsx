@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Link from 'next/link';
 import { createUserWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
-import { doc, setDoc, addDoc, collection, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, collection, writeBatch } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,14 +79,14 @@ export default function SignupPage() {
             // 2. Use a batch write to create church and user docs atomically
             const batch = writeBatch(db);
 
-            // Create the church document
+            // Create the church document reference with a new ID
             const churchRef = doc(collection(db, "churches"));
             batch.set(churchRef, {
                 name: data.churchName,
                 ownerUid: user.uid,
             });
 
-            // Create the user profile document
+            // Create the user profile document reference
             const userRef = doc(db, "users", user.uid);
             batch.set(userRef, {
                 uid: user.uid,
