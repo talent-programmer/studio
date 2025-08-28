@@ -90,7 +90,10 @@ export default function MembersPage() {
     });
 
     React.useEffect(() => {
-        if (!user?.churchId) return;
+        if (!user?.churchId || !db) {
+            setIsLoading(false);
+            return;
+        }
 
         const membersQuery = query(collection(db, "members"), where("churchId", "==", user.churchId));
         const subgroupsQuery = query(collection(db, "subgroups"), where("churchId", "==", user.churchId));
@@ -98,6 +101,10 @@ export default function MembersPage() {
         const unsubscribeMembers = onSnapshot(membersQuery, (snapshot) => {
             const membersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Member[];
             setMembers(membersData);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching members:", error);
+            toast({ title: "Error", description: "Failed to load members.", variant: "destructive" });
             setIsLoading(false);
         });
 
@@ -110,7 +117,7 @@ export default function MembersPage() {
             unsubscribeMembers();
             unsubscribeSubgroups();
         };
-    }, [user?.churchId]);
+    }, [user?.churchId, toast]);
     
     const handleCreateNew = () => {
         setEditingMember(null);
@@ -125,6 +132,7 @@ export default function MembersPage() {
     };
     
     const handleDelete = async (id: string) => {
+        if (!db) return;
         try {
             await deleteDoc(doc(db, "members", id));
             toast({
@@ -142,7 +150,7 @@ export default function MembersPage() {
     };
 
     const onSubmit = async (data: MemberFormValues) => {
-        if (!user?.churchId) return;
+        if (!user?.churchId || !db) return;
         setIsSubmitting(true);
         try {
             if (editingMember) {
@@ -223,7 +231,7 @@ export default function MembersPage() {
                     <TableCell className="hidden sm:table-cell text-muted-foreground">{member.email}</TableCell>
                     <TableCell className="hidden lg:table-cell text-muted-foreground">
                         {member.subgroup ? (
-                            <Badge variant="secondary">{member.subgroup}</Badge>
+                            <Badge variant="secondary">{subgroups.find(s => s.id === member.subgroup)?.name || member.subgroup}</Badge>
                         ) : (
                             <span className="text-muted-foreground/60">None</span>
                         )}
@@ -338,11 +346,11 @@ export default function MembersPage() {
                              <FormField control={form.control} name="subgroup" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Subgroup (Optional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                                    <Select onValueChange={field.onChange} value={field.value} disabled={isSubmitting}>
                                         <FormControl><SelectTrigger><SelectValue placeholder="Assign a subgroup" /></SelectTrigger></FormControl>
                                         <SelectContent>
                                             {subgroups.map(sg => (
-                                                <SelectItem key={sg.id} value={sg.name}>{sg.name}</SelectItem>
+                                                <SelectItem key={sg.id} value={sg.id}>{sg.name}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>

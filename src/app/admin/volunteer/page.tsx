@@ -104,11 +104,12 @@ export default function VolunteerAdminPage() {
             setIsLoading(false);
         }, (error) => {
             console.error("Error fetching volunteer opportunities:", error);
+            toast({ title: "Error", description: "Could not load opportunities.", variant: "destructive"});
             setIsLoading(false);
         });
 
         return () => unsubscribe();
-    }, [user]);
+    }, [user, toast]);
     
     const handleCreateNew = () => {
         setEditingOpportunity(null);
@@ -351,5 +352,3 @@ export default function VolunteerAdminPage() {
     </div>
   );
 }
-
-    

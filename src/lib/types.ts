@@ -1,5 +1,4 @@
 
-
 export type Church = {
   id: string;
   name: string;
@@ -38,7 +37,7 @@ export type Offering = {
   email: string;
   amount: number;
   date: string;
-  method: 'Credit Card' | 'Bank Transfer';
+  method: 'Credit Card' | 'Bank Transfer' | 'Zelle';
 };
 
 export type AttendanceRecord = {
@@ -81,7 +80,6 @@ export type Subgroup = {
     name: string;
     description: string;
     leaderName: string;
-    memberCount: number;
 }
 
 export type BankDetails = {
@@ -110,6 +108,7 @@ export type Announcement = {
   churchId?: string;
   title: string;
   content: string;
+  date?: any;
 };
 
 export type ChatMessage = {
@@ -124,4 +123,3 @@ export type ChatMessage = {
         nanoseconds: number;
     };
 }
-    

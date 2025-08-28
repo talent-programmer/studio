@@ -5,7 +5,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, where } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, where, serverTimestamp } from "firebase/firestore";
 
 import { db } from '@/lib/firebase';
 import { PageHeader } from '@/components/page-header';
@@ -152,6 +152,7 @@ export default function AnnouncementsPage() {
                 await addDoc(collection(db, "announcements"), {
                     ...data,
                     churchId: user.churchId,
+                    date: serverTimestamp() 
                 });
                 toast({
                     title: "Announcement Created",

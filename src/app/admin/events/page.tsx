@@ -59,11 +59,11 @@ import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
 import { useAuth } from '@/hooks/use-auth';
 import { collection, query, where, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const eventSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters."),
@@ -72,8 +72,7 @@ const eventSchema = z.object({
     time: z.string().min(1, "Time is required."),
     location: z.string().min(3, "Location is required."),
     imageUrl: z.string().url("Please enter a valid image URL.").optional().or(z.literal('')),
-    category: z.enum(['Event', 'Meeting', 'Service', 'Volunteer']),
-    volunteersNeeded: z.coerce.number().optional(),
+    category: z.enum(['Event', 'Meeting', 'Service']),
 });
 
 type EventFormValues = z.infer<typeof eventSchema>;
@@ -99,7 +98,7 @@ export default function EventsPage() {
         };
 
         const eventsRef = collection(db, "events");
-        const q = query(eventsRef, where("churchId", "==", user.churchId));
+        const q = query(eventsRef, where("churchId", "==", user.churchId), where("category", "in", ["Event", "Meeting", "Service"]));
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
             const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as ChurchEvent[];
@@ -116,7 +115,7 @@ export default function EventsPage() {
     
     const handleCreateNew = () => {
         setEditingEvent(null);
-        form.reset({ title: "", description: "", date: new Date(), time: "", location: "", imageUrl: "", category: 'Event', volunteersNeeded: 0 });
+        form.reset({ title: "", description: "", date: new Date(), time: "", location: "", imageUrl: "", category: 'Event' });
         setIsFormOpen(true);
     };
     
@@ -144,12 +143,10 @@ export default function EventsPage() {
         if (!user?.churchId || !db) return;
         setIsSubmitting(true);
 
-        const eventData: Omit<ChurchEvent, 'id'> = {
+        const eventData = {
             ...data,
             churchId: user.churchId,
             date: format(data.date, 'yyyy-MM-dd'),
-            volunteersSignedUp: editingEvent?.volunteersSignedUp || 0,
-            signedUpUids: editingEvent?.signedUpUids || [],
         };
         
         try {
@@ -373,7 +370,28 @@ export default function EventsPage() {
                                     </FormItem>
                                 )}
                             />
-
+                            <FormField
+                                control={form.control}
+                                name="category"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Category</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a category" />
+                                            </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                            <SelectItem value="Event">Event</SelectItem>
+                                            <SelectItem value="Meeting">Meeting</SelectItem>
+                                            <SelectItem value="Service">Service</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
                         <DialogFooter>
                             <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} disabled={isSubmitting}>Cancel</Button>
@@ -389,5 +407,3 @@ export default function EventsPage() {
     </div>
   );
 }
-
-    
