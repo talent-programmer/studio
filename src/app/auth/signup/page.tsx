@@ -94,7 +94,8 @@ export default function SignupPage() {
                 displayName: data.name,
                 churchId: churchRef.id,
                 churchName: data.churchName,
-                isAdmin: true, // First user is the admin
+                isAdmin: true, // First user is the admin of their church
+                isSuperAdmin: false, // Super admin is set manually
             });
             
             // 3. Commit the batch
