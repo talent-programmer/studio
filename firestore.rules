@@ -1,56 +1,60 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Helper function to check if a user belongs to a specific church
-    function isUserOfChurch(churchId) {
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId;
-    }
-    
-    // Helper function to check if a user is an admin of a specific church
-    function isAdminOfChurch(churchId) {
-      return isUserOfChurch(churchId) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+
+    // Helper function to check if a user is an admin of their church
+    function isChurchAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // Churches: Admins can update their own church's settings.
+    // Helper function to check if a user belongs to the church of the resource
+    function isMemberOfChurch(churchId) {
+      return request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId;
+    }
+    
+    // Helper function to check if the user is a super admin
+    function isSuperAdmin() {
+        return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuperAdmin == true;
+    }
+
+    // Churches: Only authenticated users can create a church, and only members/admins can read it.
     match /churches/{churchId} {
-      allow read: if isUserOfChurch(churchId);
-      allow write: if isAdminOfChurch(churchId);
-    }
-    
-    // Users: 
-    // - Authenticated users can create their own user document during signup.
-    // - Users can read/update their own data.
-    // - Admins can read data of users in their own church.
-    match /users/{userId} {
-      allow create: if request.auth.uid != null;
-      allow read: if request.auth.uid == userId || isAdminOfChurch(get(/databases/$(database)/documents/users/$(userId)).data.churchId);
-      allow update: if request.auth.uid == userId;
-      // No one can delete a user from the client-side for data integrity.
-      allow delete: if false; 
-    }
-    
-    // All other collections are secured by churchId.
-    match /{collection}/{docId} {
-      // Allow read/write only if the user belongs to the church specified in the document.
-      allow read: if isUserOfChurch(resource.data.churchId);
-      allow write: if isAdminOfChurch(request.resource.data.churchId);
-      
-      // Exception for creating offerings (any authenticated user from that church can do it)
-      allow create: if collection == 'offerings' && isUserOfChurch(request.resource.data.churchId);
-      
-      // Exception for chat messages
-      allow create: if collection == 'chatMessages' && request.auth.uid != null;
-      allow read: if collection == 'chatMessages' && request.auth.uid != null;
+      allow read: if isMemberOfChurch(churchId);
+      // Allow creation during signup process
+      allow create: if request.auth.uid != null && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isChurchAdmin() && isMemberOfChurch(churchId);
+      allow delete: if false; // Disallow deleting churches
     }
 
-    // Special rule for volunteer sign-ups/cancellations (which is an update, not a create)
-    match /events/{eventId} {
-        allow update: if isUserOfChurch(resource.data.churchId);
+    // Users:
+    match /users/{userId} {
+      // A user can create their own profile during signup
+      allow create: if request.auth.uid == userId;
+      
+      // A user can read their own profile, or an admin of the same church can read it. SuperAdmins can read all.
+      allow read: if request.auth.uid == userId || (isChurchAdmin() && isMemberOfChurch(get(/databases/$(database)/documents/users/$(userId)).data.churchId)) || isSuperAdmin();
+      
+      // A user can update their own profile. An admin can update profiles within their church. SuperAdmins can update all.
+      allow update: if request.auth.uid == userId || (isChurchAdmin() && isMemberOfChurch(get(/databases/$(database)/documents/users/$(userId)).data.churchId)) || isSuperAdmin();
+      
+      allow delete: if isSuperAdmin(); // Only super admins can delete users
+    }
+    
+    // All other collections are restricted to members of the correct church.
+    match /{collection}/{docId} {
+       // Catch-all for most collections
+       allow read, write: if collection != 'churches' && collection != 'users' && isMemberOfChurch(request.resource.data.churchId);
+       
+       // Allow create if user is part of the church, admins can do more
+       allow create: if isMemberOfChurch(request.resource.data.churchId);
+       allow update, delete: if isChurchAdmin() && isMemberOfChurch(request.resource.data.churchId);
+    }
+    
+    // Special rule for chatMessages to allow reads for global chat
+    match /chatMessages/{messageId} {
+       allow read: if request.resource.data.chatId == 'global' || isMemberOfChurch(request.resource.data.chatId);
+       allow create: if (request.resource.data.chatId == 'global' && request.auth.uid != null) || isMemberOfChurch(request.resource.data.chatId);
     }
   }
 }
