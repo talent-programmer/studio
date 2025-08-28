@@ -76,6 +76,11 @@ export const SidebarContent = React.forwardRef<HTMLDivElement, React.HTMLAttribu
 ));
 SidebarContent.displayName = "SidebarContent";
 
+export const SidebarFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+    <div ref={ref} className={cn("p-2 border-t border-sidebar-border", className)} {...props} />
+));
+SidebarFooter.displayName = "SidebarFooter";
+
 export const SidebarMenu = React.forwardRef<HTMLUListElement, React.HTMLAttributes<HTMLUListElement>>(({ className, ...props }, ref) => (
     <ul ref={ref} className={cn("space-y-1", className)} {...props} />
 ));

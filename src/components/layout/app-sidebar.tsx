@@ -1,7 +1,7 @@
 
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Sidebar,
@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarSeparator,
   SidebarOverlay,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons/logo';
 import {
@@ -22,6 +23,7 @@ import {
   HandHeart,
   Home,
   LayoutDashboard,
+  LogOut,
   MessageSquare,
   Settings,
   Users,
@@ -36,6 +38,10 @@ import {
 import React from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useSidebar } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 const memberRoutes = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -77,6 +83,8 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
   const { setIsOpen } = useSidebar();
+  const router = useRouter();
+  const { toast } = useToast();
 
 
   React.useEffect(() => {
@@ -86,6 +94,25 @@ export function AppSidebar() {
   const isActive = (href: string) => {
     return pathname === href;
   };
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/auth/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+      toast({
+        title: 'Logout Failed',
+        description: 'An error occurred while logging out. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  }
   
   const isAdmin = user?.isAdmin;
   const isSuperAdmin = user?.isSuperAdmin;
@@ -167,6 +194,12 @@ export function AppSidebar() {
           )}
 
         </SidebarContent>
+         <SidebarFooter>
+            <Button variant="ghost" className="w-full justify-start gap-3" onClick={handleLogout}>
+                <LogOut className="size-4" />
+                <span>Log out</span>
+            </Button>
+        </SidebarFooter>
       </Sidebar>
       <SidebarOverlay />
     </>
