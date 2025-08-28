@@ -1,7 +1,11 @@
 
+
 export type Church = {
   id: string;
   name: string;
+  settings?: {
+    giving?: GivingSettings;
+  };
 };
 
 export type AppUser = {

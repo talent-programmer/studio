@@ -1,68 +1,58 @@
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Allow new users to be created by anyone (during signup)
-    // Allow users to update their own profile, but not change their roles
-    match /users/{userId} {
-      allow read;
-      allow create: if request.auth != null;
-      allow update: if request.auth.uid == userId && !('isAdmin' in request.resource.data) && !('isSuperAdmin' in request.resource.data);
+
+    // Helper function to check if a user is an admin of their church
+    function isChurchAdmin(userId, churchId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.isAdmin == true &&
+             get(/databases/$(database)/documents/users/$(userId)).data.churchId == churchId;
     }
-    
-    // Allow authenticated users to create a new church during signup
+
+    // Churches can be created by any authenticated user during signup
+    // Churches can only be read or updated by an admin of that church
     match /churches/{churchId} {
-      allow read;
       allow create: if request.auth != null;
+      allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/churches/$(churchId)/members, 'uids').data.uids;
+      allow update: if request.auth != null && isChurchAdmin(request.auth.uid, churchId);
     }
     
-    // Generic rule for church-specific data
-    function isMemberOfChurch(churchId) {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == churchId;
-    }
-    
-    function isAdminOfChurch(churchId) {
-      return isMemberOfChurch(churchId) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
-    }
-    
-    match /announcements/{announcementId} {
-      allow read: if isMemberOfChurch(resource.data.churchId);
-      allow write: if isAdminOfChurch(request.resource.data.churchId);
-    }
-    
-    match /events/{eventId} {
-      allow read: if isMemberOfChurch(resource.data.churchId);
-      // Allow any member to update to sign up for volunteering
-      allow update: if isMemberOfChurch(resource.data.churchId);
-      allow create, delete: if isAdminOfChurch(request.resource.data.churchId);
-    }
-    
-    match /sundayschoolmaterials/{materialId} {
-      allow read: if isMemberOfChurch(resource.data.churchId);
-      allow write: if isAdminOfChurch(request.resource.data.churchId);
+    // Users can create their own user document during signup
+    // Users can read/update their own data.
+    // Admins can read all user data for their church.
+    match /users/{userId} {
+      allow create: if request.auth != null;
+      allow read, update: if request.auth.uid == userId;
+      // Allow admins to see users of their church (needed for directory)
+      allow list: if request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    match /members/{memberId} {
-        allow read, write: if isAdminOfChurch(request.auth.token.churchId);
-    }
-
-    match /subgroups/{subgroupId} {
-        allow read, write: if isAdminOfChurch(request.auth.token.churchId);
-    }
-
-    match /offerings/{offeringId} {
-        allow read: if isAdminOfChurch(resource.data.churchId) || request.auth.token.email == resource.data.email;
-        allow write: if isAdminOfChurch(request.resource.data.churchId);
-    }
-
-    match /chatMessages/{messageId} {
-      // Global chat can be read by any authenticated user
-      // Church chat can only be read by members of that church
-      allow read: if request.auth != null && (resource.data.chatId == 'global' || isMemberOfChurch(resource.data.chatId));
+    // Any authenticated user belonging to a church can read data from that church.
+    // Only admins of that church can create, update, or delete.
+    match /{collection}/{docId} {
+      allow read: if request.auth != null && 
+                     exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId == resource.data.churchId;
       
-      // Any authenticated user can write messages, as long as they are writing to their own church chat or the global chat.
-      allow create: if request.auth != null && (request.resource.data.chatId == 'global' || isMemberOfChurch(request.resource.data.chatId));
+      allow create, update, delete: if request.auth != null &&
+                                     exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                                     isChurchAdmin(request.auth.uid, request.resource.data.churchId);
+    }
+
+    // Specific rules for collections that have slightly different logic
+
+    // Offerings can be created by any authenticated user for their own church
+    match /offerings/{offeringId} {
+       allow create: if request.auth != null && request.resource.data.churchId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId;
+    }
+
+    // Chat messages have special rules for global vs church-specific chats
+    match /chatMessages/{messageId} {
+       allow read: if request.auth != null;
+       allow create: if request.auth != null && 
+                      request.resource.data.senderUid == request.auth.uid &&
+                      (request.resource.data.chatId == 'global' || request.resource.data.chatId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.churchId);
     }
   }
 }

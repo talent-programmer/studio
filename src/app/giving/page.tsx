@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, doc, getDoc } from 'firebase/firestore';
 import { format } from 'date-fns';
 
 import { PageHeader } from '@/components/page-header';
@@ -21,12 +21,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { CreditCard, Landmark, Send, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { givingSettings } from '@/lib/settings';
 import { createPaymentIntent } from '@/ai/flows/create-payment-intent';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import type { Offering } from '@/lib/types';
+import type { Offering, GivingSettings, Church } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const givingFormSchema = z.object({
@@ -154,10 +154,38 @@ const CheckoutForm = ({ amount, fund }: { amount: number, fund: z.infer<typeof g
 
 export default function GivingPage() {
     const { user } = useAuth();
+    const [givingSettings, setGivingSettings] = React.useState<GivingSettings | null>(null);
+    const [isLoadingSettings, setIsLoadingSettings] = React.useState(true);
+
     const form = useForm<GivingFormValues>({
         resolver: zodResolver(givingFormSchema),
         defaultValues,
     });
+
+    React.useEffect(() => {
+        const fetchSettings = async () => {
+            if (!user?.churchId || !db) {
+                setIsLoadingSettings(false);
+                return;
+            }
+            try {
+                const churchRef = doc(db, 'churches', user.churchId);
+                const churchSnap = await getDoc(churchRef);
+                if (churchSnap.exists()) {
+                    const churchData = churchSnap.data() as Church;
+                    if (churchData.settings?.giving) {
+                         setGivingSettings(churchData.settings.giving);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching giving settings:", error);
+            } finally {
+                setIsLoadingSettings(false);
+            }
+        };
+
+        fetchSettings();
+    }, [user]);
 
     const paymentMethod = form.watch('paymentMethod');
     const amount = form.watch('amount');
@@ -268,34 +296,46 @@ export default function GivingPage() {
                 )}
 
                 {paymentMethod === 'bank' && (
+                    isLoadingSettings ? <Skeleton className="h-48 w-full" /> : (
                     <Alert>
                         <Landmark className="h-4 w-4" />
                         <AlertTitle>Bank Transfer Details</AlertTitle>
-                        <AlertDescription>
-                            <p className="mb-2">Please use the following details to make a transfer from your bank. Use your name as the reference.</p>
-                            <div className="text-sm space-y-1">
-                                <p><strong>Bank Name:</strong> {givingSettings.bankDetails.bankName}</p>
-                                <p><strong>Account Name:</strong> {givingSettings.bankDetails.accountName}</p>
-                                <p><strong>Account Number:</strong> {givingSettings.bankDetails.accountNumber}</p>
-                                <p><strong>Routing Number:</strong> {givingSettings.bankDetails.routingNumber}</p>
-                            </div>
-                            <Button className="mt-4 w-full">I've Sent My Donation</Button>
-                        </AlertDescription>
+                        {givingSettings ? (
+                             <AlertDescription>
+                                <p className="mb-2">Please use the following details to make a transfer from your bank. Use your name as the reference.</p>
+                                <div className="text-sm space-y-1">
+                                    <p><strong>Bank Name:</strong> {givingSettings.bankDetails.bankName}</p>
+                                    <p><strong>Account Name:</strong> {givingSettings.bankDetails.accountName}</p>
+                                    <p><strong>Account Number:</strong> {givingSettings.bankDetails.accountNumber}</p>
+                                    <p><strong>Routing Number:</strong> {givingSettings.bankDetails.routingNumber}</p>
+                                </div>
+                                <Button className="mt-4 w-full">I've Sent My Donation</Button>
+                            </AlertDescription>
+                        ) : (
+                             <AlertDescription>Your church has not configured bank transfer details yet.</AlertDescription>
+                        )}
                     </Alert>
+                    )
                 )}
 
                 {paymentMethod === 'zelle' && (
+                    isLoadingSettings ? <Skeleton className="h-32 w-full" /> : (
                      <Alert>
                         <Send className="h-4 w-4" />
                         <AlertTitle>Zelle Transfer Details</AlertTitle>
-                        <AlertDescription>
-                            <p>Please use the following email address to send your donation via Zelle:</p>
-                            <div className="text-sm font-medium mt-2">
-                                <p>{givingSettings.zelleEmail}</p>
-                            </div>
-                            <Button className="mt-4 w-full">I've Sent My Donation</Button>
-                        </AlertDescription>
+                        {givingSettings ? (
+                            <AlertDescription>
+                                <p>Please use the following email address to send your donation via Zelle:</p>
+                                <div className="text-sm font-medium mt-2">
+                                    <p>{givingSettings.zelleEmail}</p>
+                                </div>
+                                <Button className="mt-4 w-full">I've Sent My Donation</Button>
+                            </AlertDescription>
+                        ) : (
+                             <AlertDescription>Your church has not configured Zelle details yet.</AlertDescription>
+                        )}
                     </Alert>
+                    )
                 )}
             </div>
             
