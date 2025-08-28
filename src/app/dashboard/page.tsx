@@ -13,6 +13,7 @@ import type { Announcement, ChurchEvent, Offering } from '@/lib/types';
 import { collection, query, where, onSnapshot, limit, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -27,36 +28,43 @@ export default function DashboardPage() {
   const currentYear = today.getFullYear();
 
   React.useEffect(() => {
-    if (!user?.churchId) {
+    if (!user?.churchId || !db) {
         setIsLoading(false);
         return;
     };
     
     setIsLoading(true);
+    let unsubscribes: (() => void)[] = [];
     
-    const collections = [
-        { name: 'announcements', setter: setAnnouncements, lim: 3 },
-        { name: 'events', setter: setUpcomingActivities, filters: [where("category", "!=", "Volunteer")], lim: 3 },
-        { name: 'events', setter: setVolunteerOpps, filters: [where("category", "==", "Volunteer")], lim: 2 },
-        { name: 'offerings', setter: setOfferings, filters: [where("email", "==", user.email)]}
+    const collectionsToFetch = [
+        { name: 'announcements', setter: setAnnouncements, lim: 3, order: 'desc' as const, filters: [] },
+        { name: 'events', setter: setUpcomingActivities, filters: [where("category", "!=", "Volunteer")], lim: 3, order: 'asc' as const },
+        { name: 'events', setter: setVolunteerOpps, filters: [where("category", "==", "Volunteer")], lim: 2, order: 'asc' as const },
+        { name: 'offerings', setter: setOfferings, filters: [where("email", "==", user.email)], order: 'desc' as const }
     ];
 
-    const unsubscribes = collections.map(c => {
-        const collRef = collection(db, c.name);
-        const q = query(
-            collRef, 
-            where("churchId", "==", user.churchId!), 
-            ...(c.filters || []),
-            orderBy('date', 'desc'),
-            ...(c.lim ? [limit(c.lim)] : [])
-        );
-        return onSnapshot(q, (snapshot) => {
-            const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-            c.setter(data);
+    const fetchData = () => {
+        const allUnsubscribes = collectionsToFetch.map(c => {
+            const collRef = collection(db, c.name);
+            const q = query(
+                collRef, 
+                where("churchId", "==", user.churchId!), 
+                ...c.filters,
+                orderBy('date', c.order),
+                ...(c.lim ? [limit(c.lim)] : [])
+            );
+            return onSnapshot(q, (snapshot) => {
+                const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
+                c.setter(data);
+            }, (error) => {
+                console.error(`Error fetching ${c.name}: `, error);
+            });
         });
-    });
+        unsubscribes = allUnsubscribes;
+        setIsLoading(false);
+    };
 
-    setIsLoading(false);
+    fetchData();
 
     return () => unsubscribes.forEach(unsub => unsub());
 
@@ -65,14 +73,14 @@ export default function DashboardPage() {
   const memberContributionsThisMonth = offerings
     .filter(o => {
         const offeringDate = new Date(o.date);
-        return offeringDate.getMonth() === currentMonth && offeringDate.getFullYear() === currentYear;
+        return offeringDate.getUTCMonth() === currentMonth && offeringDate.getUTCFullYear() === currentYear;
     })
     .reduce((sum, o) => sum + o.amount, 0);
 
   const memberContributionsThisYear = offerings
     .filter(o => {
         const offeringDate = new Date(o.date);
-        return offeringDate.getFullYear() === currentYear;
+        return offeringDate.getUTCFullYear() === currentYear;
     })
     .reduce((sum, o) => sum + o.amount, 0);
 
@@ -108,22 +116,24 @@ export default function DashboardPage() {
           <CardContent>
             {isLoading ? (
                 <div className="space-y-4">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                    <Skeleton className="h-10 w-full rounded-md" />
                 </div>
-            ) : (
+            ) : upcomingActivities.length > 0 ? (
                 <ul className="space-y-4">
-                {upcomingActivities.slice(0, 3).map((activity) => (
+                {upcomingActivities.map((activity) => (
                     <li key={activity.id} className="flex items-center justify-between gap-4">
                     <div className="flex flex-col">
                         <span className="font-semibold">{activity.title}</span>
-                        <span className="text-sm text-muted-foreground">{new Date(activity.date).toLocaleDateString()} at {activity.time}</span>
+                        <span className="text-sm text-muted-foreground">{format(new Date(activity.date), 'PPP')} at {activity.time}</span>
                     </div>
                     <Badge variant={activity.category === 'Service' ? 'default' : 'secondary'}>{activity.category}</Badge>
                     </li>
                 ))}
                 </ul>
+            ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">No upcoming activities scheduled.</p>
             )}
           </CardContent>
         </Card>
@@ -135,7 +145,7 @@ export default function DashboardPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisMonth)}</div>
+                    {isLoading ? <Skeleton className="h-7 w-24" /> : <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisMonth)}</div>}
                     <p className="text-xs text-muted-foreground">Thank you for your generosity!</p>
                 </CardContent>
             </Card>
@@ -147,7 +157,7 @@ export default function DashboardPage() {
                 <CardContent>
                     <div className="flex items-center justify-between">
                         <div>
-                            <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisYear)}</div>
+                             {isLoading ? <Skeleton className="h-7 w-28" /> : <div className="text-2xl font-bold">{formatCurrency(memberContributionsThisYear)}</div> }
                             <p className="text-xs text-muted-foreground">Total contributions in {currentYear}</p>
                         </div>
                         <Button variant="outline" size="icon">
@@ -189,14 +199,16 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-3">
                 {isLoading ? (
-                    Array.from({length: 3}).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)
-                ) : (
+                    Array.from({length: 3}).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-lg" />)
+                ) : announcements.length > 0 ? (
                     announcements.map((announcement) => (
                         <div key={announcement.id} className="p-4 bg-secondary/50 rounded-lg">
                             <h3 className="font-semibold text-base mb-1">{announcement.title}</h3>
-                            <p className="text-sm text-secondary-foreground">{announcement.content}</p>
+                            <p className="text-sm text-secondary-foreground line-clamp-3">{announcement.content}</p>
                         </div>
                     ))
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4 md:col-span-3">No announcements at this time.</p>
                 )}
             </CardContent>
         </Card>
@@ -214,13 +226,13 @@ export default function DashboardPage() {
             <CardContent>
                 {isLoading ? (
                      <div className="space-y-4">
-                        <Skeleton className="h-10 w-full" />
-                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-12 w-full rounded-md" />
+                        <Skeleton className="h-12 w-full rounded-md" />
                     </div>
-                ) : (
+                ) : volunteerOpps.length > 0 ? (
                     <ul className="space-y-4">
                         {volunteerOpps.map((opportunity) => (
-                            <li key={opportunity.id} className="flex items-center justify-between gap-4">
+                            <li key={opportunity.id} className="flex items-center justify-between gap-4 p-2 rounded-md hover:bg-secondary/50">
                                 <div>
                                     <div className="font-semibold">{opportunity.title}</div>
                                     <div className="text-sm text-muted-foreground">{opportunity.description}</div>
@@ -233,6 +245,8 @@ export default function DashboardPage() {
                             </li>
                         ))}
                     </ul>
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">No volunteer opportunities currently available.</p>
                 )}
             </CardContent>
         </Card>
@@ -241,5 +255,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

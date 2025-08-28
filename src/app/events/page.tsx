@@ -80,7 +80,7 @@ export default function EventsPage() {
             events.map((event) => (
             <Card key={event.id} className="flex flex-col">
                 <CardHeader className="p-0">
-                {event.imageUrl && (
+                {event.imageUrl ? (
                     <div className="relative aspect-video">
                         <Image 
                             src={event.imageUrl} 
@@ -90,6 +90,10 @@ export default function EventsPage() {
                             data-ai-hint="church event"
                         />
                     </div>
+                ) : (
+                  <div className="relative aspect-video bg-secondary rounded-t-lg flex items-center justify-center">
+                    <Calendar className="size-16 text-muted-foreground" />
+                  </div>
                 )}
                 </CardHeader>
                 <CardContent className="flex-1 pt-6">
@@ -124,5 +128,3 @@ export default function EventsPage() {
     </div>
   );
 }
-
-    

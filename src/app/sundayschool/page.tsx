@@ -70,8 +70,8 @@ export default function SundaySchoolPage() {
                     {materials.map(material => (
                         <AccordionItem key={material.id} value={material.id}>
                             <AccordionTrigger>
-                                <div className="flex flex-col items-start">
-                                    <span className="font-semibold text-lg">{format(new Date(material.date), 'MMMM do, yyyy')}</span>
+                                <div className="flex flex-col items-start text-left">
+                                    <span className="font-semibold text-base">{format(new Date(material.date), 'MMMM do, yyyy')}</span>
                                     <span className="text-sm text-muted-foreground">Taught by {material.teacher}</span>
                                 </div>
                             </AccordionTrigger>
@@ -84,12 +84,10 @@ export default function SundaySchoolPage() {
                     ))}
                 </Accordion>
             ) : (
-                <p className="text-muted-foreground">No Sunday school lessons have been published yet.</p>
+                <p className="text-muted-foreground text-center py-8">No Sunday school lessons have been published yet.</p>
             )}
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    

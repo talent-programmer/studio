@@ -24,9 +24,10 @@ import type { ChurchEvent } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-import { collection, query, where, onSnapshot, doc, updateDoc, increment, arrayUnion } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, updateDoc, increment, arrayUnion, arrayRemove, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
 export default function VolunteerPage() {
   const { toast } = useToast();
@@ -41,7 +42,7 @@ export default function VolunteerPage() {
     }
 
     const oppsRef = collection(db, 'events');
-    const q = query(oppsRef, where("churchId", "==", user.churchId), where("category", "==", "Volunteer"));
+    const q = query(oppsRef, where("churchId", "==", user.churchId), where("category", "==", "Volunteer"), orderBy("date", "asc"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const oppsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as ChurchEvent[];
@@ -58,14 +59,13 @@ export default function VolunteerPage() {
   const handleSignUp = async (opportunity: ChurchEvent) => {
     if (!user || !db) return;
 
-    if (opportunity.volunteersSignedUp! >= opportunity.volunteersNeeded!) {
+    if ((opportunity.volunteersSignedUp || 0) >= (opportunity.volunteersNeeded || 1)) {
         toast({ title: 'This role is already full.', variant: 'destructive'});
         return;
     }
     
-    // Check if user is already signed up
     if (opportunity.signedUpUids?.includes(user.uid)) {
-        toast({ title: 'You are already signed up for this role.', variant: 'destructive'});
+        toast({ title: 'You are already signed up for this role.'});
         return;
     }
 
@@ -86,6 +86,31 @@ export default function VolunteerPage() {
         toast({
             title: 'Sign Up Failed',
             description: 'There was an error signing you up. Please try again.',
+            variant: 'destructive',
+        });
+    }
+  };
+
+  const handleCancel = async (opportunity: ChurchEvent) => {
+    if (!user || !db) return;
+
+    try {
+        const oppRef = doc(db, 'events', opportunity.id);
+        await updateDoc(oppRef, {
+            volunteersSignedUp: increment(-1),
+            signedUpUids: arrayRemove(user.uid)
+        });
+      
+        toast({
+            title: 'Cancelled Commitment',
+            description: `Your sign-up for "${opportunity.title}" has been cancelled.`,
+        });
+
+    } catch (error) {
+        console.error("Error cancelling volunteer role:", error);
+        toast({
+            title: 'Cancellation Failed',
+            description: 'There was an error cancelling your commitment. Please try again.',
             variant: 'destructive',
         });
     }
@@ -130,10 +155,10 @@ export default function VolunteerPage() {
                             <TableCell><Skeleton className="h-5 w-40" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                            <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                         </TableRow>
                     ))
-                  ) : (
+                  ) : opportunities.length > 0 ? (
                     opportunities.map((opp) => (
                         <TableRow key={opp.id}>
                         <TableCell>
@@ -143,7 +168,7 @@ export default function VolunteerPage() {
                             </div>
                         </TableCell>
                         <TableCell>
-                            <div>{opp.date}</div>
+                            <div>{format(new Date(opp.date), 'PPP')}</div>
                             <div className="text-sm text-muted-foreground">{opp.time}</div>
                         </TableCell>
                         <TableCell>
@@ -157,7 +182,7 @@ export default function VolunteerPage() {
                         <TableCell className="text-right">
                             <Button
                             size="sm"
-                            disabled={(opp.volunteersSignedUp || 0) >= (opp.volunteersNeeded || 1) || opp.signedUpUids?.includes(user?.uid || '')}
+                            disabled={((opp.volunteersSignedUp || 0) >= (opp.volunteersNeeded || 1) && !opp.signedUpUids?.includes(user?.uid || '')) || !user}
                             onClick={() => handleSignUp(opp)}
                             >
                             {opp.signedUpUids?.includes(user?.uid || '') ? 'Signed Up' : 'Sign Up'}
@@ -165,6 +190,12 @@ export default function VolunteerPage() {
                         </TableCell>
                         </TableRow>
                     ))
+                  ) : (
+                    <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center">
+                            No volunteer openings at this time.
+                        </TableCell>
+                    </TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -187,10 +218,10 @@ export default function VolunteerPage() {
                         <div>
                             <div className="font-medium">{commitment.title}</div>
                             <div className="text-sm text-muted-foreground">
-                            {commitment.date} at {commitment.time}
+                            {format(new Date(commitment.date), 'PPP')} at {commitment.time}
                             </div>
                         </div>
-                        <Badge variant="outline">Confirmed</Badge>
+                        <Button variant="outline" size="sm" onClick={() => handleCancel(commitment)}>Cancel</Button>
                         </li>
                   ))}
                 </ul>
@@ -204,5 +235,3 @@ export default function VolunteerPage() {
     </div>
   );
 }
-
-    

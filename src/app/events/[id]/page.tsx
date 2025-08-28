@@ -58,7 +58,7 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
             >
                  <Button variant="outline" asChild>
                     <Link href="/events">
-                        <ArrowLeft className="mr-2" />
+                        <ArrowLeft className="mr-2 size-4" />
                         Back to All Events
                     </Link>
                 </Button>
@@ -99,7 +99,7 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
       >
         <Button variant="outline" asChild>
             <Link href="/events">
-                <ArrowLeft className="mr-2" />
+                <ArrowLeft className="mr-2 size-4" />
                 Back to All Events
             </Link>
         </Button>
