@@ -16,6 +16,22 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const fetchUserWithRetry = async (uid: string, retries = 3, delay = 500): Promise<AppUser | null> => {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const userDocRef = doc(db!, 'users', uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+                return userDoc.data() as AppUser;
+            }
+        } catch (error) {
+            console.error(`Attempt ${i + 1} to fetch user failed:`, error);
+        }
+        await new Promise(res => setTimeout(res, delay * (i + 1)));
+    }
+    return null;
+}
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<AppUser | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
@@ -31,12 +47,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
         setFirebaseUser(fbUser);
-        const userDocRef = doc(db, 'users', fbUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setUser(userDoc.data() as AppUser);
+        const appUser = await fetchUserWithRetry(fbUser.uid);
+        if (appUser) {
+          setUser(appUser);
         } else {
           // This case might happen if user exists in Auth but not Firestore
+          console.error(`Could not fetch user document for uid: ${fbUser.uid}`);
           setUser(null); 
         }
       } else {
