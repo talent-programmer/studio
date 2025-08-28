@@ -96,6 +96,10 @@ export default function SubgroupsPage() {
             const subgroupsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Subgroup[];
             setSubgroups(subgroupsData);
             setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching subgroups:", error)
+            toast({ title: "Error", description: "Failed to load subgroups.", variant: "destructive" });
+            setIsLoading(false);
         });
 
         const unsubMembers = onSnapshot(membersQuery, (snapshot) => {
@@ -128,6 +132,7 @@ export default function SubgroupsPage() {
             await deleteDoc(doc(db, "subgroups", id));
             toast({ title: "Subgroup Deleted", description: "The subgroup has been successfully removed." });
         } catch (error) {
+            console.error("Error deleting subgroup:", error)
             toast({ title: "Error", description: "Failed to delete subgroup.", variant: "destructive" });
         }
     };
@@ -150,6 +155,7 @@ export default function SubgroupsPage() {
             }
             setIsFormOpen(false);
         } catch (error) {
+            console.error("Error saving subgroup:", error)
             toast({ title: "Error", description: "Failed to save subgroup.", variant: "destructive" });
         } finally {
             setIsSubmitting(false);
