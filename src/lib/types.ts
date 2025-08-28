@@ -50,6 +50,7 @@ export type AttendanceRecord = {
   women: number;
   youth: number;
   children: number;
+  total: number;
 };
 
 export type Member = {

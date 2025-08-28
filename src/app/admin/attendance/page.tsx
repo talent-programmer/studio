@@ -1,13 +1,16 @@
+
 'use client';
 
+import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { format } from "date-fns"
-import { Calendar as CalendarIcon } from "lucide-react"
+import { Calendar as CalendarIcon, Loader2 } from "lucide-react"
+import { collection, addDoc } from 'firebase/firestore';
 
 import { PageHeader } from '@/components/page-header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -27,6 +30,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
 
 const attendanceSchema = z.object({
   date: z.date({
@@ -44,7 +49,6 @@ const attendanceSchema = z.object({
 type AttendanceFormValues = z.infer<typeof attendanceSchema>;
 
 const defaultValues: Partial<AttendanceFormValues> = {
-    date: new Date(),
     men: 0,
     women: 0,
     youth: 0,
@@ -53,19 +57,49 @@ const defaultValues: Partial<AttendanceFormValues> = {
 
 export default function AttendancePage() {
     const { toast } = useToast();
+    const { user } = useAuth();
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     const form = useForm<AttendanceFormValues>({
         resolver: zodResolver(attendanceSchema),
         defaultValues,
     });
 
-    function onSubmit(data: AttendanceFormValues) {
+    React.useEffect(() => {
+        form.reset({ ...defaultValues, date: new Date() });
+    }, [form]);
+
+    async function onSubmit(data: AttendanceFormValues) {
+        if (!user?.churchId || !db) {
+            toast({ title: 'Error', description: 'You must be logged in to record attendance.', variant: 'destructive' });
+            return;
+        }
+        setIsSubmitting(true);
         const total = data.men + data.women + data.youth + data.children;
-        toast({
-            title: "Attendance Recorded",
-            description: `Total attendance of ${total} recorded for ${data.serviceType} on ${format(data.date, "PPP")}.`,
-        })
-        form.reset();
+        
+        try {
+            await addDoc(collection(db, 'attendance'), {
+                ...data,
+                churchId: user.churchId,
+                date: format(data.date, 'yyyy-MM-dd'),
+                total,
+            });
+
+            toast({
+                title: "Attendance Recorded",
+                description: `Total attendance of ${total} recorded for ${data.serviceType} on ${format(data.date, "PPP")}.`,
+            });
+            form.reset({ ...defaultValues, date: new Date() });
+        } catch (error) {
+            console.error('Error recording attendance: ', error);
+            toast({
+                title: "Error",
+                description: "Failed to record attendance. Please try again.",
+                variant: 'destructive',
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
   return (
@@ -183,7 +217,10 @@ export default function AttendancePage() {
                         )} />
                     </div>
 
-                    <Button type="submit" className="w-full" size="lg">Submit Attendance</Button>
+                    <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+                        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Submit Attendance
+                    </Button>
                 </form>
             </Form>
         </CardContent>
