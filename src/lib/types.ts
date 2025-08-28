@@ -112,4 +112,16 @@ export type Announcement = {
   content: string;
 };
 
+export type ChatMessage = {
+    id: string;
+    chatId: string; // Will be churchId or 'global'
+    senderUid: string;
+    senderName: string;
+    senderChurchName: string;
+    text: string;
+    timestamp?: {
+        seconds: number;
+        nanoseconds: number;
+    };
+}
     

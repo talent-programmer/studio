@@ -1,11 +1,8 @@
+
 'use server';
 
 /**
- * @fileOverview A simple AI chat flow.
- *
- * - chat - A function that handles the chat conversation.
- * - ChatInput - The input type for the chat function.
- * - ChatOutput - The return type for the chat function.
+ * @fileOverview This file is now deprecated. The chat functionality has been moved to a real-time Firestore-based system.
  */
 
 import {ai} from '@/ai/genkit';
@@ -60,7 +57,8 @@ const chatFlow = ai.defineFlow(
     outputSchema: ChatOutputSchema,
   },
   async (input) => {
-    const {output} = await chatPrompt(input);
-    return output!;
+    // This flow is deprecated and should not be used for the new chat system.
+    // The new system is real-time and does not use this Genkit flow.
+    return { message: "This AI chat assistant is currently disabled. Please use the community chat." };
   }
 );
