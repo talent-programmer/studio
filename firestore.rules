@@ -1,64 +1,68 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // Helper functions to improve readability
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isSuperAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuperAdmin == true;
+    function isAppUser(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
     }
 
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    
     function isChurchAdmin(churchId) {
-      let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return user.isAdmin == true && user.churchId == churchId;
+      return isSignedIn() && getUserData(request.auth.uid).churchId == churchId && getUserData(request.auth.uid).isAdmin == true;
     }
 
-    function isMemberOf(churchId) {
-       let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-       return user.churchId == churchId;
+    function isOwner(churchId) {
+      return isSignedIn() && getUserData(request.auth.uid).churchId == churchId;
     }
-    
-    // CHURCHES
+
+    function isSuperAdmin() {
+      return isSignedIn() && getUserData(request.auth.uid).isSuperAdmin == true;
+    }
+
+    // Churches Collection
     match /churches/{churchId} {
-      // Anyone can create a church during signup
+      // ANY authenticated user can create a new church during signup.
       allow create: if isSignedIn();
-      // Only admins of that church can read or update it
-      allow read, update: if isSignedIn() && (isChurchAdmin(churchId) || isSuperAdmin());
-      allow delete: if isSuperAdmin();
+      // Only admins of that church can read or update its details (e.g., settings).
+      allow read, update: if isChurchAdmin(churchId);
+      // No one can delete a church document directly.
+      allow delete: if false;
     }
 
-    // USERS
+    // Users Collection
     match /users/{userId} {
-      // A user can create their own profile during signup.
+      // A user can create their OWN user document. This is key for signup.
       allow create: if isSignedIn() && request.auth.uid == userId;
-      // Users can read their own profile. Admins can read any profile in their church. SuperAdmins can read any profile.
-      allow read: if isSignedIn() && (request.auth.uid == userId || isChurchAdmin(resource.data.churchId) || isSuperAdmin());
-      // A user can update their own profile. Admins can update any profile in their church. SuperAdmins can update any profile.
-      allow update: if isSignedIn() && (request.auth.uid == userId || isChurchAdmin(resource.data.churchId) || isSuperAdmin());
-      allow delete: if isSuperAdmin();
+      // A user can read their own profile. Admins can read all profiles in their church. SuperAdmins can read all profiles.
+      allow read: if (isSignedIn() && request.auth.uid == userId) || isChurchAdmin(getUserData(userId).churchId) || isSuperAdmin();
+      // A user can update their own profile. SuperAdmins can update any profile (e.g., to make them an admin).
+      allow update: if (isSignedIn() && request.auth.uid == userId) || isSuperAdmin();
+      // No one can delete user profiles directly.
+      allow delete: if false;
     }
     
-    // ANNOUNCEMENTS, EVENTS, SUBGROUPS, etc.
+    // Generic Rules for Church-Scoped Data
     match /{collection}/{docId} {
-        // Admins can create, update, and delete documents in their own church.
-        allow create, update, delete: if isSignedIn() && (isChurchAdmin(request.resource.data.churchId) || isSuperAdmin());
-        // Any member of the church can read documents.
-        allow read: if isSignedIn() && isMemberOf(resource.data.churchId);
+        // These rules apply to collections like announcements, events, members, etc.
+        allow read, write: if isSignedIn() && isOwner(request.resource.data.churchId);
     }
-
-    // CHAT MESSAGES
+    
+    // Chat Messages
     match /chatMessages/{messageId} {
-      // Any signed-in user can create a message.
-      allow create: if isSignedIn();
-      // Any signed-in user can read messages.
-      allow read: if isSignedIn();
-      // Users can only update or delete their own messages (future feature)
-      allow update, delete: if isSignedIn() && request.auth.uid == resource.data.senderUid;
+      // Anyone signed in can read global chat or their own church's chat.
+      allow read: if isSignedIn() && (request.resource.data.chatId == 'global' || isOwner(request.resource.data.chatId));
+      // A user can only write messages to the global chat or to their own church's chat.
+      allow create: if isSignedIn() && (request.resource.data.chatId == 'global' || isOwner(request.resource.data.chatId));
+      allow update, delete: if false;
     }
   }
 }

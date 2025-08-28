@@ -81,7 +81,10 @@ export default function SignupPage() {
 
             // Create the church document reference with a new ID
             const churchRef = doc(collection(db, "churches"));
+            const churchId = churchRef.id;
+
             batch.set(churchRef, {
+                id: churchId,
                 name: data.churchName,
                 ownerUid: user.uid,
             });
@@ -92,7 +95,7 @@ export default function SignupPage() {
                 uid: user.uid,
                 email: user.email,
                 displayName: data.name,
-                churchId: churchRef.id,
+                churchId: churchId, // Use the generated ID
                 churchName: data.churchName,
                 isAdmin: true, // First user is the admin of their church
                 isSuperAdmin: false, // Super admin is set manually
